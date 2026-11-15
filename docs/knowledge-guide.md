@@ -14,18 +14,18 @@ Each ticker can have one private knowledge graph: short notes (nodes) joined by 
 
 "Start NVIDIA" builds the starter pack for its kind and nothing more. Check the kind first with `kb kind NVDA`, which prints `NVDA: company` or `NVDA: not a company` (it asks the app's fundamentals endpoint, which answers for `EQUITY` only; it fails with an error if the market-data provider is down). For a ticker that is not a company, decide ETF, crypto or commodity from what you know about it, and tell the owner which pack you are using. Every pack has a `summary` root, every pack node hangs directly off it, each has a short paragraph, and each carries `asOf` when the content goes stale.
 
-**Company** (a single company, `EQUITY`):
+**Company** (a single company, `EQUITY`), in reading order:
 
 | Node (id) | Content |
 |---|---|
-| Fundamentals (`fundamentals`) | `type: fundamentals`. The app fills the live table; the text is your one-line takeaway. |
-| Management (`management`) | The founders: who they are, and how involved they are today (CEO, chair, board member, large shareholder only, or gone). The CEO, if not a founder: their background and how long they've been in the role. At most one or two other key people, and only when they matter. |
-| How they make money (`business`) | The business model. Later questions can branch into a node per segment. |
-| Where the next dollar goes (`capital`) | Capital allocation: paying down debt, reinvesting, acquisitions, buybacks, dividends, and stock pay to management. Includes last year's split where it is reported. |
-| Last earnings call (`last-call`) | A short summary and the bottom line: what changed, the guidance, and the one thing to remember. `asOf` names the quarter. |
-| Key risks (`risks`) | The 2 to 3 things that could break the story. |
-| Competitors (`competitors`) | The main rivals grouped by kind (direct peers and substitutes), and where the company wins or loses against each. |
 | What the market is missing (`edge`) | The thing the price does not reflect yet: what the market believes today, what it is missing (an underrated segment, a coming catalyst, a misread risk), the evidence for it, and the event that would make the market see it, with its date when known. If no real gap is found, say so plainly rather than inventing one. `asOf` names the date. |
+| Key risks (`risks`) | The 2 to 3 things that could break the story. |
+| Last earnings call (`last-call`) | A short summary and the bottom line: what changed, the guidance, and the one thing to remember. `asOf` names the quarter. |
+| Fundamentals (`fundamentals`) | `type: fundamentals`. The app fills the live table; the text is your one-line takeaway. |
+| How they make money (`business`) | The business model. Later questions can branch into a node per segment. |
+| Competitors (`competitors`) | The main rivals grouped by kind (direct peers and substitutes), and where the company wins or loses against each. |
+| Management (`management`) | The founders: who they are, and how involved they are today (CEO, chair, board member, large shareholder only, or gone). The CEO, if not a founder: their background and how long they've been in the role. At most one or two other key people, and only when they matter. |
+| Where the next dollar goes (`capital`) | Capital allocation: paying down debt, reinvesting, acquisitions, buybacks, dividends, and stock pay to management. Includes last year's split where it is reported. |
 
 **Every other kind** gets `summary` and `bottom-line` (why this matters to the owner), plus:
 
@@ -49,7 +49,9 @@ Each ticker can have one private knowledge graph: short notes (nodes) joined by 
   - geopolitics
   - the calendar (OPEC meetings, weekly EIA reports)
 
-Create the pack with `start`, then one `add` per node (`--under summary`). Give each node a short `--label` for its edge.
+Create the pack with `start`, then one `add` per node (`--under summary`), in the order listed. Give each node a short `--label` for its edge.
+
+The `Know` screen stacks a node's children top to bottom in the order their links were added, so the add order is the reading order. (A graph with an extra `kb link`, giving a node two parents, falls back to an automatic layout that picks its own order.) To reorder an existing graph, `pull` it, reorder its `edges`, and `push` it.
 
 ## Freshness
 

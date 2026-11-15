@@ -36,7 +36,9 @@ plus Login:
   and sort are remembered on the device.
 - **Know** (`/knowledge`). Lists every ticker with a knowledge graph (node
   count, last update, a dot when there are new nodes) with a ticker search.
-  `/knowledge/:symbol` shows the graph left-to-right (React Flow + dagre): pan,
+  `/knowledge/:symbol` shows the graph left-to-right (React Flow), siblings
+  stacked top to bottom in the order their links were added (dagre only when a
+  node has two parents): pan,
   pinch-zoom, a `Fit` button, new nodes outlined with a `new` tag (relative to
   the previous visit). Tapping a node opens a bottom sheet (question, text,
   sources, update date, connected nodes). A `Fundamentals` node also shows a
