@@ -25,6 +25,7 @@ Each ticker can have one private knowledge graph: short notes (nodes) joined by 
 | Last earnings call (`last-call`) | A short summary and the bottom line: what changed, the guidance, and the one thing to remember. `asOf` names the quarter. |
 | Key risks (`risks`) | The 2 to 3 things that could break the story. |
 | Competitors (`competitors`) | The main rivals grouped by kind (direct peers and substitutes), and where the company wins or loses against each. |
+| What the market is missing (`edge`) | The thing the price does not reflect yet: what the market believes today, what it is missing (an underrated segment, a coming catalyst, a misread risk), the evidence for it, and the event that would make the market see it, with its date when known. If no real gap is found, say so plainly rather than inventing one. `asOf` names the date. |
 
 **Every other kind** gets `summary` and `bottom-line` (why this matters to the owner), plus:
 
