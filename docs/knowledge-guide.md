@@ -25,6 +25,7 @@ Each ticker can have one private knowledge graph: short notes (nodes) joined by 
 | Last earnings call (`last-call`) | A short summary and the bottom line: what changed, the guidance, and the one thing to remember. `asOf` names the quarter. |
 | Key risks (`risks`) | The 2 to 3 things that could break the story. |
 | Competitors (`competitors`) | The main rivals grouped by kind (direct peers and substitutes), and where the company wins or loses against each. |
+| Moat (`moat`) | What protects the business and whether it lasts. Open with a rating (strong, medium, weak or none) marked as yours, and whether it is widening, holding or narrowing. Then where it comes from (switching costs, network effects, cost or scale, patents and know-how, regulation, brand) with numbers, what is only temporary (such as a shortage), the weakest point, and the one thing to watch. If there is no real moat, say so plainly. `asOf` names the date. |
 
 **Every other kind** gets `summary` and `bottom-line` (why this matters to the owner), plus:
 
