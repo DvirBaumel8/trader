@@ -62,7 +62,7 @@ test.describe('the Know tab', () => {
   test('five tabs fit the phone width', async ({ page }) => {
     await page.goto('/');
     const nav = page.getByRole('navigation');
-    for (const name of ['Chat', 'Holdings', 'Watch', 'Earnings', 'Know']) {
+    for (const name of ['צ׳אט', 'החזקות', 'מעקב', 'דוחות', 'ידע']) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -71,10 +71,10 @@ test.describe('the Know tab', () => {
 
   test('lists the graph, opens it, and shows a node sheet', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Know', exact: true }).click();
+    await page.getByRole('link', { name: 'ידע', exact: true }).click();
     const row = page.getByTestId('know-row-NVDA');
-    await expect(row).toContainText('40 nodes');
-    await expect(row.getByLabel('new')).toBeVisible();
+    await expect(row).toContainText('40 צמתים');
+    await expect(row.getByLabel('חדש')).toBeVisible();
     await row.click();
 
     await expect(page.getByTestId('kg-node-summary')).toBeVisible();
@@ -93,7 +93,7 @@ test.describe('the Know tab', () => {
     expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
     await page.screenshot({ path: '.superpowers/sdd/2026-10-29-knowledge-graph/task-3-fix-sheet.png' });
 
-    await sheet.getByRole('button', { name: 'Close' }).click();
+    await sheet.getByRole('button', { name: 'סגור' }).click();
     await expect(sheet).toHaveCount(0);
   });
 
@@ -189,7 +189,7 @@ test.describe('the Know tab', () => {
 
   test('a ticker with no graph says so', async ({ page }) => {
     await page.goto('/knowledge/AMD');
-    await expect(page.getByText('No knowledge on AMD yet — ask Claude to start it.')).toBeVisible();
+    await expect(page.getByText('אין עדיין ידע על AMD — בקש מ-Claude להתחיל.')).toBeVisible();
   });
 });
 
@@ -208,8 +208,8 @@ test.describe('ticker shortcuts', () => {
 
   test('tapping a holding opens its graph; only graphs get a dot', async ({ page }) => {
     await page.goto('/holdings');
-    await expect(page.getByTestId('holding-NVDA').getByLabel('has knowledge')).toBeVisible();
-    await expect(page.getByTestId('holding-AMD').getByLabel('has knowledge')).toHaveCount(0);
+    await expect(page.getByTestId('holding-NVDA').getByLabel('יש ידע')).toBeVisible();
+    await expect(page.getByTestId('holding-AMD').getByLabel('יש ידע')).toHaveCount(0);
     const link = page.getByTestId('holding-NVDA').getByRole('link', { name: 'NVDA' });
     expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(32);
     await link.click();
@@ -219,7 +219,7 @@ test.describe('ticker shortcuts', () => {
 
   test('edit mode turns the ticker back into plain text', async ({ page }) => {
     await page.goto('/holdings');
-    await page.getByRole('button', { name: 'Edit holdings' }).click();
+    await page.getByRole('button', { name: 'עריכת החזקות' }).click();
     await expect(page.getByTestId('holding-NVDA').getByRole('link')).toHaveCount(0);
   });
 
@@ -227,7 +227,7 @@ test.describe('ticker shortcuts', () => {
     await page.goto('/earnings');
     await page.getByTestId('earn-AMD').getByRole('link', { name: 'AMD' }).click();
     await expect(page).toHaveURL(/\/knowledge\/AMD$/);
-    await expect(page.getByText('No knowledge on AMD yet — ask Claude to start it.')).toBeVisible();
+    await expect(page.getByText('אין עדיין ידע על AMD — בקש מ-Claude להתחיל.')).toBeVisible();
   });
 });
 
@@ -253,10 +253,10 @@ test.describe('live fundamentals', () => {
     await expect(row).toContainText('Q2 FY27');
     await expect(row).toContainText('2.22');
     await expect(row).toContainText('$96.2B');
-    await expect(row).toContainText('+106% YoY');
-    await expect(sheet.getByTestId('fundamentals-balance')).toContainText('Cash $62.5B · Debt $38.9B · Net cash $23.6B');
+    await expect(row).toContainText('+106% מול אשתקד');
+    await expect(sheet.getByTestId('fundamentals-balance')).toContainText('מזומן $62.5B · חוב $38.9B · מזומן נטו $23.6B');
     await expect(sheet).toContainText('Made-up takeaway.');
-    await expect(sheet).toContainText('expectations: Alpha Vantage');
+    await expect(sheet).toContainText('צפי: Alpha Vantage');
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     expect(await sheet.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);

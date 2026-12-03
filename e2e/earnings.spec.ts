@@ -24,12 +24,12 @@ test.describe('the earnings tab', () => {
     await expect(smci).toBeVisible();
     await expect(smci).toContainText('~SMCI');
 
-    // Tuesday is the second of five columns; Thursday the fourth.
+    // Columns run right to left: Tuesday is the second from the right, Thursday the fourth.
     const box = async (loc: typeof amd) => (await loc.boundingBox())!;
     const [a, s] = [await box(amd), await box(smci)];
-    expect(a.x).toBeLessThan(s.x);
+    expect(a.x).toBeGreaterThan(s.x);
 
-    await page.getByRole('button', { name: 'Holdings', exact: true }).click();
+    await page.getByRole('button', { name: 'החזקות', exact: true }).click();
     await expect(amd).toBeVisible();
     await expect(smci).toHaveCount(0);
   });

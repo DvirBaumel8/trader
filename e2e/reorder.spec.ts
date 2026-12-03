@@ -22,9 +22,9 @@ test.describe('reordering holdings', () => {
       );
     await expect.poll(symbols).toEqual(['AMD', 'NVDA', 'SMCI']);
 
-    await page.getByRole('button', { name: 'Edit holdings' }).click();
-    const from = (await page.getByRole('button', { name: 'Reorder SMCI' }).boundingBox())!;
-    const to = (await page.getByRole('button', { name: 'Reorder AMD' }).boundingBox())!;
+    await page.getByRole('button', { name: 'עריכת החזקות' }).click();
+    const from = (await page.getByRole('button', { name: 'שינוי סדר SMCI' }).boundingBox())!;
+    const to = (await page.getByRole('button', { name: 'שינוי סדר AMD' }).boundingBox())!;
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
     await page.mouse.down();
     // Several steps: dnd-kit needs movement past its 4px threshold, then to track the pointer.

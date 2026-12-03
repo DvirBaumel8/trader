@@ -107,10 +107,10 @@ async function bootstrap() {
     .useValue({
       isConfigured: () => true,
       generateJson: async ({ user }: { user: string }) => {
-        if (user === 'bought NVDA') return { action: 'buy', symbols: ['NVDA'] };
-        if (user === 'sold NVDA') return { action: 'sell', symbols: ['NVDA'] };
-        if (user === 'watch AAPL') return { action: 'watch', symbols: ['AAPL'] };
-        if (user === 'Bought: 1. AMD 2. SMCI') return { action: 'buy', symbols: ['AMD', 'SMCI'] };
+        if (user === 'קניתי NVDA') return { action: 'buy', symbols: ['NVDA'] };
+        if (user === 'מכרתי NVDA') return { action: 'sell', symbols: ['NVDA'] };
+        if (user === 'תעקוב אחרי AAPL') return { action: 'watch', symbols: ['AAPL'] };
+        if (user === 'קניתי: 1. AMD 2. SMCI') return { action: 'buy', symbols: ['AMD', 'SMCI'] };
         return { action: 'none', symbols: [] };
       },
     })

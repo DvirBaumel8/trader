@@ -17,14 +17,14 @@ test('Show ATR adds ATR and Today columns on a phone without overflowing', async
 
   await expect(page.getByTestId('holding-NVDA')).toBeVisible();
   await expect(page.getByTestId('atr-NVDA')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Show ATR' }).click();
+  await page.getByRole('button', { name: 'הצג ATR' }).click();
 
   await expect(page.getByTestId('atr-NVDA')).toHaveText('2.0%');
   await expect(page.getByTestId('today-NVDA')).toHaveText('+5.0%');
   await expect(page.getByTestId('today-NVDA')).toHaveClass(/text-up/);
   await expect(page.getByTestId('today-AMD')).toHaveText('−3.0%');
   await expect(page.getByTestId('today-AMD')).toHaveClass(/text-down/);
-  await expect(page.getByTestId('moves-header')).toContainText(/Today/);
+  await expect(page.getByTestId('moves-header')).toContainText(/היום/);
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
@@ -47,11 +47,11 @@ test('tapping Today sorts the rows and tapping again reverses, third tap restore
     if (!res.ok) throw new Error(`seed failed: ${res.status}`);
   });
   await page.goto('/holdings');
-  await page.getByRole('button', { name: 'Show ATR' }).click();
+  await page.getByRole('button', { name: 'הצג ATR' }).click();
   await expect(page.getByTestId('today-NVDA')).toHaveText('+5.0%');
 
   const order = () => page.locator('[data-testid^="holding-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')));
-  const today = page.getByRole('button', { name: /^Sort by Today/ });
+  const today = page.getByRole('button', { name: /^מיון לפי היום/ });
   expect(await order()).toEqual(['holding-AMD', 'holding-NVDA']);
   await today.click();
   expect(await order()).toEqual(['holding-NVDA', 'holding-AMD']);
@@ -81,9 +81,9 @@ test('the active closed-session Today header fits its column and has a tappable 
     if (!res.ok) throw new Error(`seed failed: ${res.status}`);
   });
   await page.goto('/holdings');
-  await page.getByRole('button', { name: 'Show ATR' }).click();
-  const today = page.getByRole('button', { name: /^Sort by Today/ });
-  await expect(today).toContainText('Today (close)');
+  await page.getByRole('button', { name: 'הצג ATR' }).click();
+  const today = page.getByRole('button', { name: /^מיון לפי היום/ });
+  await expect(today).toContainText('היום (סגירה)');
   await today.click();
   await expect(today).toContainText('▼');
 

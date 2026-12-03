@@ -9,34 +9,34 @@ test.describe('signing in', () => {
    */
   test('defaults to the app password on a fresh device', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.getByPlaceholder('Password')).toBeVisible();
-    await expect(page.getByPlaceholder('Email')).toHaveCount(0);
+    await expect(page.getByPlaceholder('סיסמה')).toBeVisible();
+    await expect(page.getByPlaceholder('אימייל')).toHaveCount(0);
   });
 
   test('signs the owner in with the app password', async ({ page }) => {
     await page.goto('/login');
-    await page.getByPlaceholder('Password').fill('e2e-password');
-    await page.getByRole('button', { name: 'Log in' }).click();
+    await page.getByPlaceholder('סיסמה').fill('e2e-password');
+    await page.getByRole('button', { name: 'התחבר', exact: true }).click();
 
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole('link', { name: 'Chat', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'צ׳אט', exact: true })).toBeVisible();
   });
 
   test('refuses the wrong app password, and says so', async ({ page }) => {
     await page.goto('/login');
-    await page.getByPlaceholder('Password').fill('not-the-password');
-    await page.getByRole('button', { name: 'Log in' }).click();
+    await page.getByPlaceholder('סיסמה').fill('not-the-password');
+    await page.getByRole('button', { name: 'התחבר', exact: true }).click();
 
-    await expect(page.getByText(/wrong password/i)).toBeVisible();
+    await expect(page.getByText(/סיסמה שגויה/)).toBeVisible();
     await expect(page).toHaveURL(/login/);
   });
 
   test('creates an account with an email and lands in the app', async ({ page }) => {
     await page.goto('/login');
-    await page.getByRole('button', { name: /Create an account/ }).click();
-    await page.getByPlaceholder('Email').fill(`new-${Date.now()}@e2e.local`);
-    await page.getByPlaceholder(/8\+ characters/).fill('e2e-password-1234');
-    await page.getByRole('button', { name: 'Create account' }).click();
+    await page.getByRole('button', { name: /חדש כאן/ }).click();
+    await page.getByPlaceholder('אימייל').fill(`new-${Date.now()}@e2e.local`);
+    await page.getByPlaceholder(/8 תווים לפחות/).fill('e2e-password-1234');
+    await page.getByRole('button', { name: 'צור חשבון' }).click();
 
     await expect(page).toHaveURL(/\/$/);
   });

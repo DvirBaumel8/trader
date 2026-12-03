@@ -104,7 +104,7 @@ describe('Assistant (e2e)', () => {
     expect(res.body).not.toHaveProperty('note');
     expect(res.body.text).toContain('ההחזקות שלי: LMND, NVDA');
     expect(res.body.text).toContain('רשימת המעקב שלי: AMD');
-    expect(res.body.text).toContain('השאלה שלי:\nwhat do you think about my portfolio?');
+    expect(res.body.text).toContain('השאלה שלי:\nמה דעתך על התיק שלי?');
     expect(res.body.text).toMatch(/^תאריך: \d{1,2} ב\S+ \d{4} \(שעון ניו יורק\)/);
   });
 

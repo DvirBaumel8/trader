@@ -8,49 +8,49 @@ test.describe('the chat', () => {
     await page.goto('/');
   });
 
-  const box = (page: import('@playwright/test').Page) => page.getByPlaceholder(/Talk to Trader/);
+  const box = (page: import('@playwright/test').Page) => page.getByPlaceholder(/דבר עם Trader/);
   const send = async (page: import('@playwright/test').Page, text: string) => {
     await box(page).fill(text);
     await box(page).press('Enter');
   };
 
   test('a buy shows up in Holdings, and a sale moves it to the watchlist', async ({ page }) => {
-    await send(page, 'bought NVDA');
-    await expect(page.getByText('Added: NVDA')).toBeVisible();
-    await page.getByRole('link', { name: 'Holdings' }).click();
+    await send(page, 'קניתי NVDA');
+    await expect(page.getByText('נוספו: NVDA')).toBeVisible();
+    await page.getByRole('link', { name: 'החזקות' }).click();
     await expect(page.getByTestId('holding-NVDA')).toBeVisible();
-    await page.getByRole('link', { name: 'Chat' }).click();
-    await send(page, 'sold NVDA');
-    await expect(page.getByText('Sold and moved to watchlist: NVDA')).toBeVisible();
-    await page.getByRole('link', { name: 'Watch' }).click();
+    await page.getByRole('link', { name: 'צ׳אט' }).click();
+    await send(page, 'מכרתי NVDA');
+    await expect(page.getByText('נמכרו והועברו לרשימת המעקב: NVDA')).toBeVisible();
+    await page.getByRole('link', { name: 'מעקב' }).click();
     await expect(page.getByTestId('watch-NVDA')).toBeVisible();
   });
 
   test('a pasted list adds every ticker to Holdings', async ({ page }) => {
-    await send(page, 'Bought: 1. AMD 2. SMCI');
-    await expect(page.getByText('Added: AMD, SMCI')).toBeVisible();
-    await page.getByRole('link', { name: 'Holdings' }).click();
+    await send(page, 'קניתי: 1. AMD 2. SMCI');
+    await expect(page.getByText('נוספו: AMD, SMCI')).toBeVisible();
+    await page.getByRole('link', { name: 'החזקות' }).click();
     await expect(page.getByTestId('holding-AMD')).toBeVisible();
     await expect(page.getByTestId('holding-SMCI')).toBeVisible();
   });
 
   test('turns free text into a prompt that can be copied', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
-    await send(page, 'watch AAPL');
-    await expect(page.getByText('Watching: AAPL')).toBeVisible();
-    await send(page, 'what should I look at this week?');
-    await expect(page.getByText('Prompt for Gemini')).toBeVisible();
-    await expect(page.locator('pre')).toContainText('My watchlist:');
+    await send(page, 'תעקוב אחרי AAPL');
+    await expect(page.getByText('במעקב: AAPL')).toBeVisible();
+    await send(page, 'על מה כדאי לי להסתכל השבוע?');
+    await expect(page.getByText('פרומפט ל-Gemini')).toBeVisible();
+    await expect(page.locator('pre')).toContainText('רשימת המעקב שלי:');
     await expect(page.locator('pre')).toContainText('AAPL');
-    await page.getByRole('button', { name: 'Copy', exact: true }).click();
-    await expect(page.getByRole('button', { name: /^(Copied|Copy)$/ })).toBeVisible();
+    await page.getByRole('button', { name: 'העתק', exact: true }).click();
+    await expect(page.getByRole('button', { name: /^(הועתק|העתק)$/ })).toBeVisible();
   });
 
   test('Clear removes the reply and focuses the box', async ({ page }) => {
-    await send(page, 'watch AAPL');
-    await expect(page.getByText('Watching: AAPL')).toBeVisible();
-    await page.getByRole('button', { name: 'Clear' }).click();
-    await expect(page.getByText('Watching: AAPL')).toHaveCount(0);
+    await send(page, 'תעקוב אחרי AAPL');
+    await expect(page.getByText('במעקב: AAPL')).toBeVisible();
+    await page.getByRole('button', { name: 'נקה' }).click();
+    await expect(page.getByText('במעקב: AAPL')).toHaveCount(0);
     await expect(box(page)).toBeFocused();
   });
 });
