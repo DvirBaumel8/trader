@@ -20,16 +20,17 @@ export function moveTone(m: Move | undefined): 'up' | 'down' | null {
 export const toneClass = (tone: 'up' | 'down' | null) =>
   tone === 'up' ? 'text-up' : tone === 'down' ? 'text-down' : '';
 
+// Numbers stay left-to-right and right-aligned so signs and decimals line up in the RTL row.
 const ATR_W = 'w-12 shrink-0 text-right text-sm tabular-nums';
 const TODAY_W = 'w-14 shrink-0 text-right text-sm tabular-nums';
 
 export function MoveCells({ symbol, move }: { symbol: string; move: Move | undefined }) {
   return (
     <>
-      <span data-testid={`atr-${symbol}`} className={`${ATR_W} text-muted`}>
+      <span dir="ltr" data-testid={`atr-${symbol}`} className={`${ATR_W} text-muted`}>
         {fmtAtr(move?.atrPercent ?? null)}
       </span>
-      <span data-testid={`today-${symbol}`} className={`${TODAY_W} ${toneClass(moveTone(move))}`}>
+      <span dir="ltr" data-testid={`today-${symbol}`} className={`${TODAY_W} ${toneClass(moveTone(move))}`}>
         {fmtMove(move?.movePercent ?? null)}
       </span>
     </>
@@ -55,7 +56,7 @@ function SortHeader({
       type="button"
       onClick={() => onSort?.(col)}
       aria-sort={active === 'asc' ? 'ascending' : active === 'desc' ? 'descending' : 'none'}
-      aria-label={`Sort by ${label}${active ? `, ${active === 'asc' ? 'ascending' : 'descending'}` : ''}`}
+      aria-label={`מיון לפי ${label}${active ? `, ${active === 'asc' ? 'עולה' : 'יורד'}` : ''}`}
       className={`${className} -my-2 py-2 ${active ? 'text-text' : ''}`}
     >
       <span>{label}</span>
@@ -80,11 +81,11 @@ export function MovesHeader({
   const closed = !!moves && moves.length > 0 && moves.every((m) => !m.live);
   return (
     <div className="flex items-center gap-3 px-3 text-xs text-muted" data-testid="moves-header">
-      <span className="flex-1 text-left">
-        <SortHeader label="Ticker" col="ticker" sort={sort} onSort={onSort} className="text-left text-xs" />
+      <span className="flex-1 text-start">
+        <SortHeader label="טיקר" col="ticker" sort={sort} onSort={onSort} className="text-start text-xs" />
       </span>
       <SortHeader label="ATR" col="atr" sort={sort} onSort={onSort} className={`${ATR_W} text-xs`} />
-      <SortHeader label={closed ? 'Today (close)' : 'Today'} col="today" sort={sort} onSort={onSort} className={`${TODAY_W} text-xs`} />
+      <SortHeader label={closed ? 'היום (סגירה)' : 'היום'} col="today" sort={sort} onSort={onSort} className={`${TODAY_W} text-xs`} />
     </div>
   );
 }
@@ -99,7 +100,7 @@ export function AtrToggle({ on, onChange }: { on: boolean; onChange: (next: bool
         on ? 'border-accent/40 bg-accent/10 text-accent' : 'border-border text-muted'
       }`}
     >
-      {on ? 'Hide ATR' : 'Show ATR'}
+      {on ? 'הסתר ATR' : 'הצג ATR'}
     </button>
   );
 }

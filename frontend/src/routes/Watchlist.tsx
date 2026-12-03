@@ -39,10 +39,10 @@ export function Watchlist() {
       setSymbol('');
       setResult(
         summarize([
-          ['Added', r.added],
-          ['Already watching', r.already],
-          ['Watchlist full', r.full],
-          ["Couldn't find", r.notFound],
+          ['נוספו', r.added],
+          ['כבר במעקב', r.already],
+          ['רשימת המעקב מלאה', r.full],
+          ['לא נמצאו', r.notFound],
         ]),
       );
       void refresh();
@@ -63,37 +63,38 @@ export function Watchlist() {
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Watchlist</h1>
+        <h1 className="text-lg font-semibold">רשימת מעקב</h1>
         <div className="flex items-center gap-2">
           <AtrToggle on={showAtr} onChange={setShowAtr} />
           <EditModeToggle on={editing} onChange={(next) => {
               setEditing(next);
               if (next && sort) setSort(null);
               if (!next) setConfirming(null);
-            }} noun="watchlist" />
+            }} noun="רשימת המעקב" />
         </div>
       </div>
 
       <div className="flex gap-2">
         <input
           className={inputClasses('md', 'uppercase placeholder:normal-case')}
-          placeholder="Tickers — e.g. GSIT, LMND NVDA"
+          dir="auto"
+          placeholder="טיקרים — למשל GSIT, LMND NVDA"
           value={symbol}
           autoCapitalize="characters"
           autoCorrect="off"
           onChange={(e) => setSymbol(e.target.value)}
         />
         <Button variant="accent" className="shrink-0 whitespace-nowrap" disabled={!canAdd} onClick={() => add.mutate(tickers)}>
-          Add
+          הוסף
         </Button>
       </div>
       {result && <p className="text-sm text-muted">{result}</p>}
       {add.isError && <p className="text-sm text-down">{(add.error as Error).message}</p>}
 
-      {isLoading && <p className="text-sm text-muted">Loading…</p>}
-      {isError && <p className="text-sm text-down">Couldn’t load your watchlist.</p>}
+      {isLoading && <p className="text-sm text-muted">טוען…</p>}
+      {isError && <p className="text-sm text-down">לא הצלחתי לטעון את רשימת המעקב שלך.</p>}
       {data && data.length === 0 && (
-        <p className="text-sm text-muted">Nothing watched yet. Tell the chat “watch NVDA”, or add one above.</p>
+        <p className="text-sm text-muted">אין עדיין מניות במעקב. כתוב בצ׳אט “תעקוב אחרי NVDA” או הוסף למעלה.</p>
       )}
 
       {showAtr && !editing && data && data.length > 0 && <MovesHeader moves={moves.data} sort={activeSort} onSort={(k) => setSort(nextSort(sort, k))} />}
@@ -115,10 +116,10 @@ export function Watchlist() {
             )}
             <span className="min-w-0 flex-1 truncate text-sm text-muted">{w.name}</span>
             {showAtr && !editing && <MoveCells symbol={w.symbol} move={moveOf(w.symbol)} />}
-            {editing && confirming !== w.symbol && <Button className="shrink-0 whitespace-nowrap" onClick={() => setConfirming(w.symbol)}>Remove</Button>}
+            {editing && confirming !== w.symbol && <Button className="shrink-0 whitespace-nowrap" onClick={() => setConfirming(w.symbol)}>הסר</Button>}
             {editing && confirming === w.symbol && (
-              <Button variant="danger" className="shrink-0 whitespace-nowrap" aria-label="Confirm remove" onClick={() => remove.mutate(w.symbol)}>
-                Remove {w.symbol}
+              <Button variant="danger" className="shrink-0 whitespace-nowrap" aria-label="אישור הסרה" onClick={() => remove.mutate(w.symbol)}>
+                הסר {w.symbol}
               </Button>
             )}
           </>

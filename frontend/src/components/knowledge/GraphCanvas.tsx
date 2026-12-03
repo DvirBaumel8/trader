@@ -34,11 +34,11 @@ function KgNode({ id, data, selected }: NodeProps<Node<KgData>>) {
     >
       <Handle type="target" position={Position.Left} className="!opacity-0" />
       {data.isNew && (
-        <span className="absolute -top-2 right-1 rounded bg-accent px-1 text-[9px] font-semibold text-surface-0">
-          new
+        <span className="absolute -top-2 end-1 rounded bg-accent px-1 text-[9px] font-semibold text-surface-0">
+          חדש
         </span>
       )}
-      <span className="line-clamp-2 break-words">{data.title}</span>
+      <span dir="auto" className="line-clamp-2 break-words">{data.title}</span>
       <Handle type="source" position={Position.Right} className="!opacity-0" />
     </div>
   );
@@ -56,6 +56,7 @@ function KgEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, target
         <EdgeLabelRenderer>
           <div
             data-testid="kg-edge-label"
+            dir="auto"
             className="nodrag nopan pointer-events-none absolute block max-w-[80px] truncate rounded bg-surface-0 px-1 text-[10px] text-text"
             style={{ transform: `translate(-100%, -50%) translate(${anchor.x}px, ${anchor.y}px)` }}
           >
@@ -169,33 +170,36 @@ function Inner({
 
   return (
     <div ref={boxRef} className="relative" style={{ height: 'calc(100dvh - 210px)', minHeight: 320, touchAction: 'none' }}>
-      <ReactFlow
-        nodes={flowNodes}
-        edges={flowEdges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        onInit={initialView}
-        minZoom={0.1}
-        panOnDrag
-        zoomOnPinch
-        nodesDraggable={false}
-        nodesConnectable={false}
-        elementsSelectable
-        deleteKeyCode={null}
-        onNodeClick={(_, node) => setSelectedId(node.id)}
-        onPaneClick={() => setSelectedId(null)}
-        colorMode="dark"
-        style={{ background: 'var(--color-surface-0)', '--xy-background-color': 'var(--color-surface-0)' } as React.CSSProperties}
-      >
-        <Background color="var(--color-border)" />
-      </ReactFlow>
+      {/* The canvas is a coordinate plane, not text: it stays left-to-right inside the RTL page. */}
+      <div dir="ltr" className="h-full w-full">
+        <ReactFlow
+          nodes={flowNodes}
+          edges={flowEdges}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          onInit={initialView}
+          minZoom={0.1}
+          panOnDrag
+          zoomOnPinch
+          nodesDraggable={false}
+          nodesConnectable={false}
+          elementsSelectable
+          deleteKeyCode={null}
+          onNodeClick={(_, node) => setSelectedId(node.id)}
+          onPaneClick={() => setSelectedId(null)}
+          colorMode="dark"
+          style={{ background: 'var(--color-surface-0)', '--xy-background-color': 'var(--color-surface-0)' } as React.CSSProperties}
+        >
+          <Background color="var(--color-border)" />
+        </ReactFlow>
+      </div>
       <button
         type="button"
         data-testid="kg-fit"
         onClick={() => fitView({ ...FIT, duration: 250 })}
-        className="absolute left-2 top-2 z-10 rounded-lg border border-border bg-surface-1 px-3 py-1.5 text-sm"
+        className="absolute start-2 top-2 z-10 rounded-lg border border-border bg-surface-1 px-3 py-1.5 text-sm"
       >
-        Fit
+        התאם
       </button>
       {selected && (
         <NodeSheet

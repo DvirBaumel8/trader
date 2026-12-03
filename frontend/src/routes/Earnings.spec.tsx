@@ -58,9 +58,9 @@ const renderIt = () =>
 it('titles the page with the week range and shows day headers', async () => {
   vi.mocked(api).mockResolvedValue(week());
   renderIt();
-  expect(await screen.findByRole('heading', { name: 'Earnings · Nov 2 – Nov 6' })).toBeInTheDocument();
-  expect(screen.getByText('Mon 2')).toBeInTheDocument();
-  expect(screen.getByText('Fri 6')).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'דוחות · 2 בנוב׳ – 6 בנוב׳' })).toBeInTheDocument();
+  expect(screen.getByText('יום ב׳ 2')).toBeInTheDocument();
+  expect(screen.getByText('יום ו׳ 6')).toBeInTheDocument();
 });
 
 it('draws timing icons, source marks and the estimated tilde', async () => {
@@ -77,23 +77,23 @@ it('draws timing icons, source marks and the estimated tilde', async () => {
   expect(screen.getByTestId('earn-UBER')).toHaveTextContent('•');
   const xyz = screen.getByTestId('earn-XYZ');
   expect(xyz).not.toHaveTextContent(/[☀🌙•]/u);
-  expect(screen.getByText('☀ before open · 🌙 after close · ● holding · ○ watchlist · ~ estimated date')).toBeInTheDocument();
+  expect(screen.getByText('☀ לפני פתיחה · 🌙 אחרי סגירה · ● החזקה · ○ מעקב · ~ תאריך משוער')).toBeInTheDocument();
 });
 
 it('Holdings hides watchlist entries and Watchlist hides holdings', async () => {
   vi.mocked(api).mockResolvedValue(week());
   renderIt();
   await screen.findByTestId('earn-AMD');
-  expect(screen.getByRole('button', { name: 'Both' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'הכול' })).toHaveAttribute('aria-pressed', 'true');
 
-  await userEvent.click(screen.getByRole('button', { name: 'Holdings' }));
-  expect(screen.getByRole('button', { name: 'Holdings' })).toHaveAttribute('aria-pressed', 'true');
+  await userEvent.click(screen.getByRole('button', { name: 'החזקות' }));
+  expect(screen.getByRole('button', { name: 'החזקות' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByTestId('earn-AMD')).toBeInTheDocument();
   expect(screen.queryByTestId('earn-SMCI')).toBeNull();
   expect(screen.queryByTestId('next-SMCI')).toBeNull();
   expect(screen.getByTestId('next-AMD')).toBeInTheDocument();
 
-  await userEvent.click(screen.getByRole('button', { name: 'Watchlist' }));
+  await userEvent.click(screen.getByRole('button', { name: 'מעקב' }));
   expect(screen.queryByTestId('earn-AMD')).toBeNull();
   expect(screen.queryByTestId('next-AMD')).toBeNull();
   expect(screen.getByTestId('earn-SMCI')).toBeInTheDocument();
@@ -103,12 +103,12 @@ it('remembers the filter', async () => {
   vi.mocked(api).mockResolvedValue(week());
   const first = renderIt();
   await screen.findByTestId('earn-AMD');
-  await userEvent.click(screen.getByRole('button', { name: 'Holdings' }));
+  await userEvent.click(screen.getByRole('button', { name: 'החזקות' }));
   expect(JSON.parse(window.localStorage.getItem('trader.earnings.filter.v1')!).v).toBe('holdings');
   first.unmount();
   renderIt();
   await screen.findByTestId('earn-AMD');
-  expect(screen.getByRole('button', { name: 'Holdings' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'החזקות' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.queryByTestId('earn-SMCI')).toBeNull();
 });
 
@@ -118,31 +118,31 @@ it('explains an empty week per filter', async () => {
   });
   vi.mocked(api).mockResolvedValue(empty);
   renderIt();
-  expect(await screen.findByText('No earnings this week for your holdings or watchlist.')).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Holdings' }));
-  expect(screen.getByText('No earnings this week for your holdings.')).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Watchlist' }));
-  expect(screen.getByText('No earnings this week for your watchlist.')).toBeInTheDocument();
+  expect(await screen.findByText('אין דוחות השבוע בהחזקות או ברשימת המעקב שלך.')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'החזקות' }));
+  expect(screen.getByText('אין דוחות השבוע בהחזקות שלך.')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'מעקב' }));
+  expect(screen.getByText('אין דוחות השבוע ברשימת המעקב שלך.')).toBeInTheDocument();
 });
 
 it('shows an error message', async () => {
   vi.mocked(api).mockRejectedValue(new Error('boom'));
   renderIt();
-  expect(await screen.findByText('Couldn’t load earnings dates right now.')).toBeInTheDocument();
+  expect(await screen.findByText('לא הצלחתי לטעון את תאריכי הדוחות כרגע.')).toBeInTheDocument();
 });
 
 it('Next earnings words days as today / 1 day / N days and dashes for no date', async () => {
   vi.mocked(api).mockResolvedValue(week());
   renderIt();
-  expect(await screen.findByRole('heading', { name: 'Next earnings' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'הדוחות הבאים' })).toBeInTheDocument();
   const amd = screen.getByTestId('next-AMD');
-  expect(amd).toHaveTextContent('Nov 3');
-  expect(amd).toHaveTextContent('today');
-  expect(screen.getByTestId('next-UBER')).toHaveTextContent('1 day');
-  expect(screen.getByTestId('next-UBER')).not.toHaveTextContent('1 days');
+  expect(amd).toHaveTextContent('3 בנוב׳');
+  expect(amd).toHaveTextContent('היום');
+  expect(screen.getByTestId('next-UBER')).toHaveTextContent('מחר');
+  expect(screen.getByTestId('next-UBER')).not.toHaveTextContent('1 ימים');
   const smci = screen.getByTestId('next-SMCI');
-  expect(smci).toHaveTextContent('~Nov 10');
-  expect(smci).toHaveTextContent('7 days');
+  expect(smci).toHaveTextContent('~10 בנוב׳');
+  expect(smci).toHaveTextContent('7 ימים');
   const none = screen.getByTestId('next-NODATE');
   expect(within(none).getAllByText('—')).toHaveLength(2);
 });
@@ -153,7 +153,7 @@ it('sorts Soonest (server order) or A–Z, and remembers the choice', async () =
   vi.mocked(api).mockResolvedValue(week());
   const first = renderIt();
   await screen.findByTestId('next-AMD');
-  expect(screen.getByRole('button', { name: 'Soonest' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'הקרוב ראשון' })).toHaveAttribute('aria-pressed', 'true');
   expect(order()).toEqual(['AMD', 'UBER', 'SMCI', 'ABC', 'NODATE']);
 
   await userEvent.click(screen.getByRole('button', { name: 'A–Z' }));
@@ -169,7 +169,7 @@ it('sorts Soonest (server order) or A–Z, and remembers the choice', async () =
 it('explains an empty Next earnings list', async () => {
   vi.mocked(api).mockResolvedValue(week({ upcoming: [] }));
   renderIt();
-  expect(await screen.findByText('Nothing to show yet — add holdings or watch some tickers.')).toBeInTheDocument();
+  expect(await screen.findByText('אין מה להציג עדיין — הוסף החזקות או עקוב אחרי טיקרים.')).toBeInTheDocument();
 });
 
 it('restores a filter and sort saved more than two hours ago', async () => {
@@ -179,7 +179,7 @@ it('restores a filter and sort saved more than two hours ago', async () => {
   vi.mocked(api).mockResolvedValue(week());
   renderIt();
   await screen.findByTestId('next-AMD');
-  expect(screen.getByRole('button', { name: 'Holdings' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'החזקות' })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('button', { name: 'A–Z' })).toHaveAttribute('aria-pressed', 'true');
   expect(order()).toEqual(['ABC', 'AMD', 'NODATE']);
 });
@@ -193,6 +193,6 @@ it('links calendar cells and next-earnings rows to the graph, with a dot where o
   expect(within(cell).getByRole('link', { name: 'AMD' })).toHaveAttribute('href', '/knowledge/AMD');
   expect(within(screen.getByTestId('next-AMD')).getByRole('link', { name: 'AMD' })).toHaveAttribute('href', '/knowledge/AMD');
   expect(within(screen.getByTestId('earn-SMCI')).getByRole('link', { name: '~SMCI' })).toHaveAttribute('href', '/knowledge/SMCI');
-  await waitFor(() => expect(within(cell).getByRole('img', { name: 'has knowledge' })).toBeInTheDocument());
-  expect(within(screen.getByTestId('earn-UBER')).queryByRole('img', { name: 'has knowledge' })).toBeNull();
+  await waitFor(() => expect(within(cell).getByRole('img', { name: 'יש ידע' })).toBeInTheDocument());
+  expect(within(screen.getByTestId('earn-UBER')).queryByRole('img', { name: 'יש ידע' })).toBeNull();
 });

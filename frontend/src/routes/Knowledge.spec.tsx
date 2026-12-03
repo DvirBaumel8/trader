@@ -33,26 +33,26 @@ const rows = [
 it('explains an empty list', async () => {
   vi.mocked(api).mockResolvedValue([]);
   renderIt();
-  expect(await screen.findByText(/No knowledge yet — ask Claude to start one/)).toBeInTheDocument();
+  expect(await screen.findByText(/עדיין אין ידע — בקש מ-Claude להתחיל אחד/)).toBeInTheDocument();
 });
 
 it('lists tickers with count, date and a dot only where there is something new', async () => {
   vi.mocked(api).mockResolvedValue(rows);
   renderIt();
   const nvda = await screen.findByTestId('know-row-NVDA');
-  expect(within(nvda).getByText('12 nodes')).toBeInTheDocument();
-  expect(within(nvda).getByText('updated Oct 29')).toBeInTheDocument();
-  expect(within(nvda).getByLabelText('new')).toBeInTheDocument();
+  expect(within(nvda).getByText('12 צמתים')).toBeInTheDocument();
+  expect(within(nvda).getByText('עודכן 29 באוק׳')).toBeInTheDocument();
+  expect(within(nvda).getByLabelText('חדש')).toBeInTheDocument();
   const amd = screen.getByTestId('know-row-AMD');
-  expect(within(amd).getByText('1 node')).toBeInTheDocument();
-  expect(within(amd).queryByLabelText('new')).not.toBeInTheDocument();
+  expect(within(amd).getByText('צומת אחד')).toBeInTheDocument();
+  expect(within(amd).queryByLabelText('חדש')).not.toBeInTheDocument();
 });
 
 it('filters by ticker, case-insensitively', async () => {
   vi.mocked(api).mockResolvedValue(rows);
   renderIt();
   await screen.findByTestId('know-row-NVDA');
-  await userEvent.type(screen.getByLabelText('Search tickers'), 'vd');
+  await userEvent.type(screen.getByLabelText('חיפוש טיקרים'), 'vd');
   expect(screen.getByTestId('know-row-NVDA')).toBeInTheDocument();
   expect(screen.queryByTestId('know-row-AMD')).not.toBeInTheDocument();
 });
@@ -72,5 +72,5 @@ it('URL-encodes symbols such as ^GSPC and CL=F in row links', async () => {
 it('shows an error', async () => {
   vi.mocked(api).mockRejectedValue(new Error('boom'));
   renderIt();
-  expect(await screen.findByText('Couldn’t load knowledge right now.')).toBeInTheDocument();
+  expect(await screen.findByText('לא הצלחתי לטעון את הידע כרגע.')).toBeInTheDocument();
 });

@@ -38,7 +38,7 @@ it('lists watched symbols', async () => {
 it('explains an empty list', async () => {
   vi.mocked(api).mockResolvedValue([]);
   renderIt();
-  expect(await screen.findByText(/Nothing watched yet/)).toBeInTheDocument();
+  expect(await screen.findByText(/אין עדיין מניות במעקב/)).toBeInTheDocument();
 });
 
 it('adds several symbols and summarises the result', async () => {
@@ -48,9 +48,9 @@ it('adds several symbols and summarises the result', async () => {
       : Promise.resolve([]),
   );
   renderIt();
-  const box = await screen.findByPlaceholderText('Tickers — e.g. GSIT, LMND NVDA');
+  const box = await screen.findByPlaceholderText('טיקרים — למשל GSIT, LMND NVDA');
   await userEvent.type(box, 'nvda, amd xyz');
-  await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+  await userEvent.click(screen.getByRole('button', { name: 'הוסף' }));
   await waitFor(() =>
     expect(api).toHaveBeenCalledWith('/watchlist', {
       method: 'POST',
@@ -58,7 +58,7 @@ it('adds several symbols and summarises the result', async () => {
     }),
   );
   expect(
-    await screen.findByText("Added: NVDA · Already watching: AMD · Watchlist full: TSLA · Couldn't find: XYZ"),
+    await screen.findByText('נוספו: NVDA · כבר במעקב: AMD · רשימת המעקב מלאה: TSLA · לא נמצאו: XYZ'),
   ).toBeInTheDocument();
   expect(box).toHaveValue('');
 });
@@ -67,11 +67,11 @@ it('removes only after edit mode and a second tap', async () => {
   vi.mocked(api).mockResolvedValue([{ symbol: 'NVDA', name: 'Nvidia' }]);
   renderIt();
   await screen.findByTestId('watch-NVDA');
-  expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
-  await userEvent.click(screen.getByRole('button', { name: 'Edit watchlist' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+  expect(screen.queryByRole('button', { name: 'הסר' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימת המעקב' }));
+  await userEvent.click(screen.getByRole('button', { name: 'הסר' }));
   expect(api).not.toHaveBeenCalledWith('/watchlist/NVDA', { method: 'DELETE' });
-  await userEvent.click(screen.getByRole('button', { name: 'Confirm remove' }));
+  await userEvent.click(screen.getByRole('button', { name: 'אישור הסרה' }));
   await waitFor(() => expect(api).toHaveBeenCalledWith('/watchlist/NVDA', { method: 'DELETE' }));
 });
 
@@ -83,23 +83,23 @@ it('shows why a remove failed and returns the row to normal', async () => {
   );
   renderIt();
   await screen.findByTestId('watch-NVDA');
-  await userEvent.click(screen.getByRole('button', { name: 'Edit watchlist' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Confirm remove' }));
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימת המעקב' }));
+  await userEvent.click(screen.getByRole('button', { name: 'הסר' }));
+  await userEvent.click(screen.getByRole('button', { name: 'אישור הסרה' }));
   expect(await screen.findByText('Remove failed')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'הסר' })).toBeInTheDocument();
 });
 
 it('leaving edit mode resets a pending remove confirmation', async () => {
   vi.mocked(api).mockResolvedValue([{ symbol: 'NVDA', name: 'Nvidia' }]);
   renderIt();
   await screen.findByTestId('watch-NVDA');
-  await userEvent.click(screen.getByRole('button', { name: 'Edit watchlist' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Done editing' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Edit watchlist' }));
-  expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Confirm remove' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימת המעקב' }));
+  await userEvent.click(screen.getByRole('button', { name: 'הסר' }));
+  await userEvent.click(screen.getByRole('button', { name: 'סיום עריכה' }));
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימת המעקב' }));
+  expect(screen.getByRole('button', { name: 'הסר' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'אישור הסרה' })).toBeNull();
 });
 
 const reorderMock = (failWith?: string) =>
@@ -121,7 +121,7 @@ const layoutRows = () => {
 };
 const moveDown = async (symbol: string) => {
   layoutRows();
-  screen.getByRole('button', { name: `Reorder ${symbol}` }).focus();
+  screen.getByRole('button', { name: `שינוי סדר ${symbol}` }).focus();
   await userEvent.keyboard(' ');
   await userEvent.keyboard('{ArrowDown}');
   await userEvent.keyboard(' ');
@@ -131,17 +131,17 @@ it('shows drag handles only in edit mode', async () => {
   reorderMock();
   renderIt();
   await screen.findByTestId('watch-LMND');
-  expect(screen.queryByRole('button', { name: /^Reorder / })).toBeNull();
-  await userEvent.click(screen.getByRole('button', { name: 'Edit watchlist' }));
-  expect(screen.getByRole('button', { name: 'Reorder LMND' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Reorder TSLA' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^שינוי סדר / })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימת המעקב' }));
+  expect(screen.getByRole('button', { name: 'שינוי סדר LMND' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'שינוי סדר TSLA' })).toBeInTheDocument();
 });
 
 it('saves a keyboard reorder as the full new sequence', async () => {
   reorderMock();
   renderIt();
   await screen.findByTestId('watch-LMND');
-  await userEvent.click(screen.getByRole('button', { name: 'Edit watchlist' }));
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימת המעקב' }));
   await moveDown('LMND');
   await waitFor(() =>
     expect(api).toHaveBeenCalledWith('/watchlist/order', {
@@ -155,7 +155,7 @@ it('puts the rows back and says why when saving the order fails', async () => {
   reorderMock('Unknown symbol in order: LMND');
   renderIt();
   await screen.findByTestId('watch-LMND');
-  await userEvent.click(screen.getByRole('button', { name: 'Edit watchlist' }));
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימת המעקב' }));
   await moveDown('LMND');
   expect(await screen.findByText('Unknown symbol in order: LMND')).toBeInTheDocument();
   await waitFor(() => expect(symbols()).toEqual(['LMND', 'TSLA']));
@@ -173,10 +173,10 @@ it('Show ATR adds the columns on the watchlist and is remembered', async () => {
   renderIt();
   await screen.findByTestId('watch-NVDA');
   expect(vi.mocked(api).mock.calls.some(([p]) => String(p).startsWith('/market/moves'))).toBe(false);
-  await userEvent.click(screen.getByRole('button', { name: 'Show ATR' }));
+  await userEvent.click(screen.getByRole('button', { name: 'הצג ATR' }));
   expect(await screen.findByTestId('today-NVDA')).toHaveTextContent('−3.5%');
   expect(screen.getByTestId('today-NVDA')).toHaveClass('text-down');
-  expect(screen.getByText('Today')).toBeInTheDocument();
+  expect(screen.getByText('היום')).toBeInTheDocument();
   expect(window.localStorage.getItem('trader.watchlist.atr.v1')).toContain('true');
 });
 
@@ -190,15 +190,15 @@ it('hides the ATR columns and header while editing, and restores them after', as
     ),
   );
   renderIt();
-  await userEvent.click(await screen.findByRole('button', { name: 'Show ATR' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'הצג ATR' }));
   expect(await screen.findByTestId('today-NVDA')).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Edit watchlist' }));
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימת המעקב' }));
   expect(screen.queryByTestId('atr-NVDA')).toBeNull();
   expect(screen.queryByTestId('today-NVDA')).toBeNull();
   expect(screen.queryByTestId('moves-header')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Hide ATR' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'הסתר ATR' })).toBeInTheDocument();
   expect(screen.getByText('NVDA')).not.toHaveClass('text-up');
-  await userEvent.click(screen.getByRole('button', { name: 'Done editing' }));
+  await userEvent.click(screen.getByRole('button', { name: 'סיום עריכה' }));
   expect(screen.getByTestId('today-NVDA')).toBeInTheDocument();
   expect(screen.getByTestId('moves-header')).toBeInTheDocument();
 });
@@ -206,7 +206,7 @@ it('hides the ATR columns and header while editing, and restores them after', as
 it('keeps the bulk-add placeholder in normal case', async () => {
   vi.mocked(api).mockResolvedValue([]);
   renderIt();
-  const box = await screen.findByPlaceholderText('Tickers — e.g. GSIT, LMND NVDA');
+  const box = await screen.findByPlaceholderText('טיקרים — למשל GSIT, LMND NVDA');
   expect(box.className).toContain('placeholder:normal-case');
 });
 
@@ -226,10 +226,10 @@ it('sorts by Today with a tap cycle, never saves an order, resets on edit, and i
     ),
   );
   renderIt();
-  await userEvent.click(await screen.findByRole('button', { name: 'Show ATR' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'הצג ATR' }));
   await screen.findByTestId('today-CCC');
   const order = () => screen.getAllByTestId(/^watch-/).map((el) => el.getAttribute('data-testid')!.slice(6));
-  const header = () => screen.getByRole('button', { name: /^Sort by Today/ });
+  const header = () => screen.getByRole('button', { name: /^מיון לפי היום/ });
   expect(order()).toEqual(['AAA', 'BBB', 'CCC']);
   expect(header()).toHaveAttribute('aria-sort', 'none');
 
@@ -250,10 +250,10 @@ it('sorts by Today with a tap cycle, never saves an order, resets on edit, and i
   await waitFor(() => expect(screen.getByTestId('today-CCC')).toHaveTextContent('+5.0%'));
   expect(order()).toEqual(['CCC', 'AAA', 'BBB']);
 
-  await userEvent.click(screen.getByRole('button', { name: 'Edit watchlist' }));
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימת המעקב' }));
   expect(order()).toEqual(['AAA', 'BBB', 'CCC']);
-  expect(screen.getAllByRole('button', { name: /^Reorder / })).toHaveLength(3);
-  await userEvent.click(screen.getByRole('button', { name: 'Done editing' }));
+  expect(screen.getAllByRole('button', { name: /^שינוי סדר / })).toHaveLength(3);
+  await userEvent.click(screen.getByRole('button', { name: 'סיום עריכה' }));
   expect(order()).toEqual(['AAA', 'BBB', 'CCC']);
   expect(vi.mocked(api).mock.calls.some(([, o]) => (o as { method?: string } | undefined)?.method === 'PUT' || (o as { method?: string } | undefined)?.method === 'POST' || (o as { method?: string } | undefined)?.method === 'DELETE')).toBe(false);
 });
@@ -272,7 +272,7 @@ it('keeps My order and shows no arrow while a saved Today sort waits for its num
   await screen.findByTestId('watch-AAA');
   const order = () => screen.getAllByTestId(/^watch-/).map((el) => el.getAttribute('data-testid')!.slice(6));
   expect(order()).toEqual(['AAA', 'CCC', 'BBB']);
-  expect(screen.getByRole('button', { name: 'Sort by Today' })).toHaveAttribute('aria-sort', 'none');
+  expect(screen.getByRole('button', { name: 'מיון לפי היום' })).toHaveAttribute('aria-sort', 'none');
   release([
     { symbol: 'AAA', atrPercent: 2, movePercent: 1, live: true, asOf: null },
     { symbol: 'BBB', atrPercent: 2, movePercent: 3, live: true, asOf: null },
@@ -293,9 +293,9 @@ it('links each ticker to its graph, with a dot only where one exists; plain text
   const link = await screen.findByRole('link', { name: 'NVDA' });
   expect(link).toHaveAttribute('href', '/knowledge/NVDA');
   expect(screen.getByRole('link', { name: 'AMD' })).toHaveAttribute('href', '/knowledge/AMD');
-  await waitFor(() => expect(screen.getAllByRole('img', { name: 'has knowledge' })).toHaveLength(1));
-  expect(within(screen.getByTestId('watch-NVDA')).getByRole('img', { name: 'has knowledge' })).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Edit watchlist' }));
+  await waitFor(() => expect(screen.getAllByRole('img', { name: 'יש ידע' })).toHaveLength(1));
+  expect(within(screen.getByTestId('watch-NVDA')).getByRole('img', { name: 'יש ידע' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימת המעקב' }));
   expect(screen.queryByRole('link', { name: 'NVDA' })).toBeNull();
   expect(screen.getByText('NVDA')).toBeInTheDocument();
 });
@@ -306,5 +306,5 @@ it('still lists tickers, without dots, when the knowledge list fails', async () 
   );
   renderIt();
   expect(await screen.findByRole('link', { name: 'NVDA' })).toBeInTheDocument();
-  expect(screen.queryByRole('img', { name: 'has knowledge' })).toBeNull();
+  expect(screen.queryByRole('img', { name: 'יש ידע' })).toBeNull();
 });

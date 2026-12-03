@@ -21,7 +21,7 @@ const renderIt = () =>
       <Chat />
     </QueryClientProvider>,
   );
-const box = () => screen.getByPlaceholderText(/Talk to Trader/);
+const box = () => screen.getByPlaceholderText(/דבר עם Trader/);
 
 it('sends on Enter, clears the box, and shows the reply', async () => {
   vi.mocked(api).mockResolvedValue({ kind: 'done', message: 'Added: LMND' });
@@ -36,7 +36,7 @@ it('keeps the text when the request fails', async () => {
   vi.mocked(api).mockRejectedValue(new Error('network'));
   renderIt();
   await userEvent.type(box(), 'bought LMND{Enter}');
-  expect(await screen.findByText(/Couldn’t reach Trader/)).toBeInTheDocument();
+  expect(await screen.findByText(/לא הצלחתי להגיע ל-Trader/)).toBeInTheDocument();
   expect(box()).toHaveValue('bought LMND');
 });
 
@@ -46,10 +46,10 @@ it('shows a prompt with a working Copy button', async () => {
   vi.mocked(api).mockResolvedValue({ kind: 'prompt', text: 'Date: 2026-10-28\n\nMy question:\nhello' });
   renderIt();
   await userEvent.type(box(), 'hello{Enter}');
-  expect(await screen.findByText('Prompt for Gemini')).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
+  expect(await screen.findByText('פרומפט ל-Gemini')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'העתק' }));
   expect(writeText).toHaveBeenCalledWith('Date: 2026-10-28\n\nMy question:\nhello');
-  expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'הועתק' })).toBeInTheDocument();
 });
 
 it('Shift+Enter adds a newline instead of sending', async () => {
@@ -73,7 +73,7 @@ it('shows the fallback note above the prompt heading', async () => {
   renderIt();
   await userEvent.type(box(), 'hello{Enter}');
   const note = await screen.findByText('Couldn’t read that automatically.');
-  const heading = screen.getByText('Prompt for Gemini');
+  const heading = screen.getByText('פרומפט ל-Gemini');
   expect(note.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
@@ -81,7 +81,7 @@ it('shows no note when the prompt has none', async () => {
   vi.mocked(api).mockResolvedValue({ kind: 'prompt', text: 'q' });
   renderIt();
   await userEvent.type(box(), 'hello{Enter}');
-  await screen.findByText('Prompt for Gemini');
+  await screen.findByText('פרומפט ל-Gemini');
   expect(screen.queryByText(/automatically/)).toBeNull();
 });
 
@@ -92,7 +92,7 @@ it('clears the previous reply when a send fails', async () => {
   await userEvent.type(box(), 'bought LMND{Enter}');
   await screen.findByText('Added: LMND');
   await userEvent.type(box(), 'again{Enter}');
-  expect(await screen.findByText(/Couldn’t reach Trader/)).toBeInTheDocument();
+  expect(await screen.findByText(/לא הצלחתי להגיע ל-Trader/)).toBeInTheDocument();
   expect(screen.queryByText('Added: LMND')).toBeNull();
 });
 
@@ -101,7 +101,7 @@ it('disables the box and Send while a send is pending', async () => {
   renderIt();
   await userEvent.type(box(), 'hello{Enter}');
   await waitFor(() => expect(box()).toBeDisabled());
-  expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'שלח' })).toBeDisabled();
 });
 
 it('shows a manual-copy message when the clipboard rejects', async () => {
@@ -112,14 +112,14 @@ it('shows a manual-copy message when the clipboard rejects', async () => {
   vi.mocked(api).mockResolvedValue({ kind: 'prompt', text: 'hi' });
   renderIt();
   await userEvent.type(box(), 'hello{Enter}');
-  await userEvent.click(await screen.findByRole('button', { name: 'Copy' }));
-  expect(await screen.findByText('Copy failed — select the text and copy it manually.')).toBeInTheDocument();
+  await userEvent.click(await screen.findByRole('button', { name: 'העתק' }));
+  expect(await screen.findByText('ההעתקה נכשלה — סמן את הטקסט והעתק אותו ידנית.')).toBeInTheDocument();
 });
 
 it('uses the accurate placeholder', () => {
   renderIt();
   expect(
-    screen.getByPlaceholderText('Talk to Trader — “bought LMND”, “sold TSLA”, “watch NVDA”, or ask anything'),
+    screen.getByPlaceholderText('דבר עם Trader — “קניתי LMND”, “מכרתי TSLA”, “תעקוב אחרי NVDA”, או שאל כל דבר'),
   ).toBeInTheDocument();
 });
 
@@ -128,10 +128,10 @@ it('Clear removes the reply, resets copy state and focuses the box', async () =>
   vi.mocked(api).mockResolvedValue({ kind: 'prompt', text: 'q' });
   renderIt();
   await userEvent.type(box(), 'hello{Enter}');
-  await userEvent.click(await screen.findByRole('button', { name: 'Copy' }));
-  await screen.findByRole('button', { name: 'Copied' });
-  await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
-  expect(screen.queryByText('Prompt for Gemini')).toBeNull();
+  await userEvent.click(await screen.findByRole('button', { name: 'העתק' }));
+  await screen.findByRole('button', { name: 'הועתק' });
+  await userEvent.click(screen.getByRole('button', { name: 'נקה' }));
+  expect(screen.queryByText('פרומפט ל-Gemini')).toBeNull();
   expect(box()).toHaveFocus();
 });
 
@@ -140,7 +140,7 @@ it('Clear also works on a done reply', async () => {
   renderIt();
   await userEvent.type(box(), 'watch AAPL{Enter}');
   await screen.findByText('Watching: AAPL');
-  await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+  await userEvent.click(screen.getByRole('button', { name: 'נקה' }));
   expect(screen.queryByText('Watching: AAPL')).toBeNull();
   expect(box()).toHaveFocus();
 });
@@ -152,7 +152,7 @@ it('Copy & open Gemini is a real link that also copies the prompt', async () => 
   vi.mocked(api).mockResolvedValue({ kind: 'prompt', text: 'the prompt' });
   renderIt();
   await userEvent.type(box(), 'hello{Enter}');
-  const link = await screen.findByRole('link', { name: 'Copy & open Gemini' });
+  const link = await screen.findByRole('link', { name: 'העתק ופתח את Gemini' });
   expect(link).toHaveAttribute('href', 'https://gemini.google.com/app');
   expect(link).toHaveAttribute('target', '_blank');
   expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -168,7 +168,7 @@ it('Copy & open Gemini does not cancel the link navigation itself', async () => 
   vi.mocked(api).mockResolvedValue({ kind: 'prompt', text: 'p' });
   renderIt();
   await userEvent.type(box(), 'hello{Enter}');
-  const link = await screen.findByRole('link', { name: 'Copy & open Gemini' });
+  const link = await screen.findByRole('link', { name: 'העתק ופתח את Gemini' });
   let prevented = true;
   document.addEventListener('click', (e) => { prevented = e.defaultPrevented; }, { once: true });
   await userEvent.click(link);

@@ -5,7 +5,7 @@ import { DASH, formatEps, formatMoney } from '../../lib/money';
 
 const MINUS = '−';
 
-const reportDate = new Intl.DateTimeFormat('en-US', {
+const reportDate = new Intl.DateTimeFormat('he-IL', {
   month: 'short',
   day: 'numeric',
   year: 'numeric',
@@ -14,7 +14,7 @@ const reportDate = new Intl.DateTimeFormat('en-US', {
 
 function formatYoY(n: number): string {
   const r = Math.round(n);
-  return `${r < 0 ? MINUS : '+'}${Math.abs(r)}% YoY`;
+  return `${r < 0 ? MINUS : '+'}${Math.abs(r)}%`;
 }
 
 /** Green on a beat, red on a miss; the backend's surprise % carries the direction (null or 0: plain). */
@@ -26,8 +26,10 @@ function tone(surprisePct: number | null): string {
 function Line({ name, children, className = '' }: { name: string; children: React.ReactNode; className?: string }) {
   return (
     <div className="whitespace-nowrap">
-      <span className="mr-1 text-[10px] uppercase text-muted">{name}</span>
-      <span className={className}>{children}</span>
+      <span className="me-1 text-[10px] uppercase text-muted">{name}</span>
+      <span dir="ltr" className={className}>
+        {children}
+      </span>
     </div>
   );
 }
@@ -44,44 +46,44 @@ function Table({ data }: { data: Fundamentals }) {
           <col className="w-[33%]" />
         </colgroup>
         <thead>
-          <tr className="text-left text-xs font-medium uppercase tracking-wide text-muted">
-            <th className="pb-1 font-medium">Report</th>
-            <th className="pb-1 font-medium">Expected</th>
-            <th className="pb-1 font-medium">Actual</th>
+          <tr className="text-start text-xs font-medium uppercase tracking-wide text-muted">
+            <th className="pb-1 font-medium">דוח</th>
+            <th className="pb-1 font-medium">צפי</th>
+            <th className="pb-1 font-medium">בפועל</th>
           </tr>
         </thead>
         <tbody>
           {next && (
             <tr data-testid="fundamentals-next" className="border-t border-border align-top">
-              <td className="py-1.5 pr-1">
+              <td className="py-1.5 pe-1">
                 <div>{next.reportAt ? reportDate.format(new Date(next.reportAt)) : DASH}</div>
                 <div className="text-xs text-muted">{next.label ?? DASH}</div>
               </td>
-              <td className="py-1.5 pr-1">
+              <td className="py-1.5 pe-1">
                 <Line name="EPS">{formatEps(next.epsEstimate)}</Line>
-                <Line name="Rev">{money(next.revenueEstimate)}</Line>
+                <Line name="הכנסות">{money(next.revenueEstimate)}</Line>
               </td>
               <td className="py-1.5" />
             </tr>
           )}
           {quarters.map((q) => (
             <tr key={q.periodEnd} data-testid={`fundamentals-q-${q.periodEnd}`} className="border-t border-border align-top">
-              <td className="py-1.5 pr-1">
+              <td className="py-1.5 pe-1">
                 <div>{q.reportedAt ? reportDate.format(new Date(q.reportedAt)) : DASH}</div>
                 <div className="text-xs text-muted">{q.label}</div>
               </td>
-              <td className="py-1.5 pr-1">
+              <td className="py-1.5 pe-1">
                 <Line name="EPS">{formatEps(q.epsEstimate)}</Line>
-                <Line name="Rev">{money(q.revenueEstimate)}</Line>
+                <Line name="הכנסות">{money(q.revenueEstimate)}</Line>
               </td>
               <td className="py-1.5">
                 <Line name="EPS" className={tone(q.epsSurprisePct)}>
                   {formatEps(q.eps)}
                 </Line>
-                <Line name="Rev" className={tone(q.revenueSurprisePct)}>
+                <Line name="הכנסות" className={tone(q.revenueSurprisePct)}>
                   {money(q.revenue)}
                 </Line>
-                {q.revenueYoY !== null && <div className="text-[11px] text-muted">{formatYoY(q.revenueYoY)}</div>}
+                {q.revenueYoY !== null && <div className="text-[11px] text-muted"><span dir="ltr">{formatYoY(q.revenueYoY)}</span> מול אשתקד</div>}
               </td>
             </tr>
           ))}
@@ -90,12 +92,14 @@ function Table({ data }: { data: Fundamentals }) {
 
       {quarters.length > 0 && (
         <div>
-          <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">Free cash flow</h3>
+          <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">תזרים מזומנים חופשי</h3>
           <ul className="grid grid-cols-4 gap-1 tabular-nums">
             {quarters.map((q) => (
               <li key={q.periodEnd}>
                 <div className="text-[11px] text-muted">{q.label}</div>
-                <div>{money(q.fcf)}</div>
+                <div>
+                  <span dir="ltr">{money(q.fcf)}</span>
+                </div>
               </li>
             ))}
           </ul>
@@ -103,10 +107,10 @@ function Table({ data }: { data: Fundamentals }) {
       )}
 
       <p data-testid="fundamentals-balance">
-        Cash {money(data.cash)} · Debt {money(data.debt)} · Net cash {money(data.netCash)}
+        מזומן <span dir="ltr">{money(data.cash)}</span> · חוב <span dir="ltr">{money(data.debt)}</span> · מזומן נטו <span dir="ltr">{money(data.netCash)}</span>
       </p>
       <p className="text-xs text-muted">
-        {data.currency && data.currency !== 'USD' && `Figures in ${data.currency} · `}Updated {etDate(data.fetchedAt)} · expectations: Alpha Vantage
+        {data.currency && data.currency !== 'USD' && `הנתונים ב-${data.currency} · `}עודכן {etDate(data.fetchedAt)} · צפי: Alpha Vantage
       </p>
     </div>
   );
@@ -117,7 +121,7 @@ export function FundamentalsTable({ symbol }: { symbol: string }) {
   const { data, isLoading, error } = useFundamentals(symbol, true);
   if (isLoading) {
     return (
-      <div data-testid="fundamentals-loading" aria-label="Loading numbers" className="space-y-2 animate-pulse">
+      <div data-testid="fundamentals-loading" aria-label="טוען מספרים" className="space-y-2 animate-pulse">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="h-8 rounded bg-surface-2" />
         ))}
@@ -126,7 +130,7 @@ export function FundamentalsTable({ symbol }: { symbol: string }) {
   }
   if (error || !data) {
     const text =
-      error instanceof ApiError && error.status === 404 ? error.message : "Couldn't load the numbers right now.";
+      error instanceof ApiError && error.status === 404 ? error.message : 'לא הצלחתי לטעון את המספרים כרגע.';
     return (
       <p role="alert" className="text-sm text-muted">
         {text}

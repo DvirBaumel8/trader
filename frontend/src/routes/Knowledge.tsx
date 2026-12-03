@@ -11,13 +11,13 @@ export function Knowledge() {
 
   return (
     <section className="space-y-4">
-      <h1 className="text-lg font-semibold">Knowledge</h1>
+      <h1 className="text-lg font-semibold">ידע</h1>
       <input
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value.toUpperCase())}
-        placeholder="Search tickers"
-        aria-label="Search tickers"
+        placeholder="חיפוש טיקרים"
+        aria-label="חיפוש טיקרים"
         autoCapitalize="characters"
         className="w-full rounded-lg border border-border bg-surface-1 px-3 py-2 text-sm"
       />
@@ -28,14 +28,14 @@ export function Knowledge() {
           ))}
         </div>
       )}
-      {isError && <p className="text-sm text-down">Couldn’t load knowledge right now.</p>}
+      {isError && <p className="text-sm text-down">לא הצלחתי לטעון את הידע כרגע.</p>}
       {data && data.length === 0 && (
         <p className="text-sm text-muted">
-          No knowledge yet — ask Claude to start one, e.g. "start NVIDIA".
+          עדיין אין ידע — בקש מ-Claude להתחיל אחד, למשל “start NVIDIA”.
         </p>
       )}
       {data && data.length > 0 && rows.length === 0 && (
-        <p className="text-sm text-muted">No tickers match.</p>
+        <p className="text-sm text-muted">אין טיקרים תואמים.</p>
       )}
       <ul className="divide-y divide-border">
         {rows.map((r) => (
@@ -46,11 +46,11 @@ export function Knowledge() {
               className="flex items-center gap-3 py-3"
             >
               <span className="w-20 font-medium">{r.symbol}</span>
-              {r.hasNew && <span role="img" aria-label="new" className="h-2 w-2 rounded-full bg-accent" />}
-              <span className="ml-auto text-sm text-muted">
-                {r.nodeCount} {r.nodeCount === 1 ? 'node' : 'nodes'}
+              {r.hasNew && <span role="img" aria-label="חדש" className="h-2 w-2 rounded-full bg-accent" />}
+              <span className="ms-auto text-sm text-muted">
+                {r.nodeCount === 1 ? 'צומת אחד' : `${r.nodeCount} צמתים`}
               </span>
-              <span className="text-sm text-muted">updated {etDate(r.updatedAt)}</span>
+              <span className="text-sm text-muted">עודכן {etDate(r.updatedAt)}</span>
             </Link>
           </li>
         ))}

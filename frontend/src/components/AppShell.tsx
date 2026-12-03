@@ -23,7 +23,7 @@ function ConnectionBanner() {
 
   return (
     <div className="bg-down/15 px-4 py-2 text-center text-xs text-down">
-      Can’t reach the server
+      אין חיבור לשרת
     </div>
   );
 }
@@ -47,19 +47,19 @@ export function AppShell() {
 
       <nav className="flex justify-around border-b border-border px-2">
         <NavLink to="/" className={linkClass} end>
-          Chat
+          צ׳אט
         </NavLink>
         <NavLink to="/holdings" className={linkClass}>
-          Holdings
+          החזקות
         </NavLink>
         <NavLink to="/watchlist" className={linkClass}>
-          Watch
+          מעקב
         </NavLink>
         <NavLink to="/earnings" className={linkClass}>
-          Earnings
+          דוחות
         </NavLink>
         <NavLink to="/knowledge" className={linkClass}>
-          Know
+          ידע
         </NavLink>
       </nav>
 

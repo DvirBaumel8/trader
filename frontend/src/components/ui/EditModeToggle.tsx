@@ -19,14 +19,14 @@ export function EditModeToggle({
 }: {
   on: boolean;
   onChange: (next: boolean) => void;
-  /** Plural, lower case, for the accessible label: "Edit ideas". */
+  /** What is being edited, in Hebrew, for the accessible label ("עריכת" + noun). */
   noun: string;
 }) {
   return (
     <button
       type="button"
       aria-pressed={on}
-      aria-label={on ? 'Done editing' : `Edit ${noun}`}
+      aria-label={on ? 'סיום עריכה' : `עריכת ${noun}`}
       onClick={() => onChange(!on)}
       className={`shrink-0 rounded-lg border px-2 py-1.5 transition-colors ${
         on

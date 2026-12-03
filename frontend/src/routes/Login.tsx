@@ -31,7 +31,7 @@ function messageFor(err: unknown, fallback: string): string {
   if (typeof err === 'object' && err !== null && 'message' in err) {
     return (err as { message?: string }).message || fallback;
   }
-  return 'Could not reach the server';
+  return 'אין חיבור לשרת';
 }
 
 export function Login() {
@@ -113,7 +113,7 @@ export function Login() {
       setError(
         messageFor(
           err,
-          mode === 'SIGN_UP' ? 'Could not create that account' : 'Wrong details',
+          mode === 'SIGN_UP' ? 'לא ניתן ליצור את החשבון' : 'הפרטים שגויים',
         ),
       );
     } finally {
@@ -137,7 +137,7 @@ export function Login() {
             />
           )}
           <p className="text-sm text-muted">
-            Welcome back, <span className="text-text">{remembered.displayName}</span>
+            ברוך שובך, <span className="text-text">{remembered.displayName}</span>
           </p>
           <button
             type="button"
@@ -148,7 +148,7 @@ export function Login() {
             }}
             className="text-[11px] text-muted underline underline-offset-4"
           >
-            Not you?
+            לא אתה?
           </button>
         </div>
       )}
@@ -161,7 +161,7 @@ export function Login() {
             autoFocus={!remembered}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email"
+            placeholder="אימייל"
             className={inputClass}
           />
         )}
@@ -171,7 +171,7 @@ export function Login() {
             autoComplete="nickname"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            placeholder="Name (optional)"
+            placeholder="שם (לא חובה)"
             className={inputClass}
           />
         )}
@@ -181,7 +181,7 @@ export function Login() {
           autoComplete={mode === 'SIGN_UP' ? 'new-password' : 'current-password'}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder={mode === 'SIGN_UP' ? 'Password (8+ characters)' : 'Password'}
+          placeholder={mode === 'SIGN_UP' ? 'סיסמה (8 תווים לפחות)' : 'סיסמה'}
           className={inputClass}
         />
         {error && <p className="text-sm text-down">{error}</p>}
@@ -197,10 +197,10 @@ export function Login() {
           }
         >
           {submitting
-            ? 'Checking…'
+            ? 'בודק…'
             : mode === 'SIGN_UP'
-              ? 'Create account'
-              : 'Log in'}
+              ? 'צור חשבון'
+              : 'התחבר'}
         </Button>
       </form>
 
@@ -211,20 +211,20 @@ export function Login() {
       <div className="mt-5 flex flex-col items-center gap-2 text-xs text-muted">
         {mode === 'SIGN_UP' ? (
           <button type="button" onClick={() => setMode('SIGN_IN')} className="underline underline-offset-4">
-            Already have an account? Sign in
+            כבר יש לך חשבון? התחבר
           </button>
         ) : (
           <button type="button" onClick={() => setMode('SIGN_UP')} className="underline underline-offset-4">
-            New here? Create an account
+            חדש כאן? צור חשבון
           </button>
         )}
         {mode === 'APP_PASSWORD' ? (
           <button type="button" onClick={() => setMode('SIGN_IN')} className="underline underline-offset-4">
-            Sign in with an email instead
+            התחבר עם אימייל במקום
           </button>
         ) : (
           <button type="button" onClick={() => setMode('APP_PASSWORD')} className="underline underline-offset-4">
-            Use the app password
+            השתמש בסיסמת האפליקציה
           </button>
         )}
       </div>
@@ -259,7 +259,7 @@ function GoogleButton({
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.onload = () => setReady(true);
-    script.onerror = () => onError('Could not load Google sign-in');
+    script.onerror = () => onError('לא ניתן לטעון את ההתחברות עם Google');
     document.head.appendChild(script);
   }, [onError]);
 
@@ -277,7 +277,7 @@ function GoogleButton({
           body: JSON.stringify({ idToken: response.credential }),
         })
           .then(onSession)
-          .catch((err) => onError(messageFor(err, 'Google sign-in failed')));
+          .catch((err) => onError(messageFor(err, 'ההתחברות עם Google נכשלה')));
       },
     });
     google.accounts.id.renderButton(target, {

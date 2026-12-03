@@ -12,7 +12,7 @@ export function parseTickers(input: string): string[] {
   return out;
 }
 
-/** `Added: A, B · Already held: C` — empty groups left out. */
+/** `נוספו: A, B · כבר בהחזקות: C` — empty groups left out. */
 export function summarize(groups: [label: string, symbols: string[]][]): string {
   return groups
     .filter(([, s]) => s.length > 0)

@@ -74,7 +74,7 @@ export function Chat() {
 
   const clearButton = (
     <Button variant="secondary" size="sm" className="shrink-0 whitespace-nowrap" onClick={clearReply}>
-      Clear
+      נקה
     </Button>
   );
 
@@ -85,7 +85,8 @@ export function Chat() {
           ref={inputRef}
           rows={2}
           className={inputClasses('md', 'resize-none')}
-          placeholder="Talk to Trader — “bought LMND”, “sold TSLA”, “watch NVDA”, or ask anything"
+          dir="auto"
+          placeholder="דבר עם Trader — “קניתי LMND”, “מכרתי TSLA”, “תעקוב אחרי NVDA”, או שאל כל דבר"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKeyDown}
@@ -98,11 +99,11 @@ export function Chat() {
           disabled={!text.trim() || busy}
           onClick={submit}
         >
-          Send
+          שלח
         </Button>
       </div>
 
-      {send.isError && <p className="text-sm text-down">Couldn’t reach Trader. Try again.</p>}
+      {send.isError && <p className="text-sm text-down">לא הצלחתי להגיע ל-Trader. נסה שוב.</p>}
 
       {reply && (
         <div className="rounded-lg border border-border bg-surface-1 p-3 text-sm">
@@ -122,14 +123,14 @@ export function Chat() {
             <div className="space-y-2">
               {reply.note && <p className="text-muted">{reply.note}</p>}
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-medium">Prompt for Gemini</h2>
+                <h2 className="font-medium">פרומפט ל-Gemini</h2>
                 <div className="flex flex-wrap justify-end gap-2">
                   <Button
                     variant="accent"
                     className="shrink-0 whitespace-nowrap"
                     onClick={() => copyPrompt(reply.text)}
                   >
-                    {copy === 'copied' ? 'Copied' : 'Copy'}
+                    {copy === 'copied' ? 'הועתק' : 'העתק'}
                   </Button>
                   {/* A real link: the browser opens the tab inside the tap; the copy runs alongside. */}
                   <a
@@ -139,14 +140,14 @@ export function Chat() {
                     className="shrink-0 whitespace-nowrap rounded-lg border border-border px-3 py-2 text-sm text-muted"
                     onClick={() => copyPrompt(reply.text)}
                   >
-                    Copy &amp; open Gemini
+                    העתק ופתח את Gemini
                   </a>
                   {clearButton}
                 </div>
               </div>
               <pre className="whitespace-pre-wrap break-words font-sans text-muted">{reply.text}</pre>
               {copy === 'failed' && (
-                <p className="text-down">Copy failed — select the text and copy it manually.</p>
+                <p className="text-down">ההעתקה נכשלה — סמן את הטקסט והעתק אותו ידנית.</p>
               )}
             </div>
           )}

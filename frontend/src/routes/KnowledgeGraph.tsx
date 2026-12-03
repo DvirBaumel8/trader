@@ -31,22 +31,26 @@ function Screen({ symbol }: { symbol: string }) {
   return (
     <section className="space-y-3">
       <div>
-        <Link to="/knowledge" className="text-sm text-muted">
-          ‹ Knowledge
+        <Link to="/knowledge" className="inline-flex items-center gap-1 text-sm text-muted">
+          {/* Points toward the start of the line: left in English, right in Hebrew. */}
+          <svg viewBox="0 0 24 24" className="h-4 w-4 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          ידע
         </Link>
         <div className="flex items-baseline gap-3">
           <h1 className="text-lg font-semibold">{symbol}</h1>
           {data && (
             <span className="text-sm text-muted">
-              Updated {etDate(data.updatedAt)} · v{data.version}
+              עודכן {etDate(data.updatedAt)} · v{data.version}
             </span>
           )}
         </div>
       </div>
       {isLoading && <div data-testid="kg-skeleton" className="h-64 animate-pulse rounded-lg bg-surface-1" />}
-      {isError && <p className="text-sm text-down">Couldn’t load this graph right now.</p>}
+      {isError && <p className="text-sm text-down">לא הצלחתי לטעון את הגרף הזה כרגע.</p>}
       {data === null && (
-        <p className="text-sm text-muted">No knowledge on {symbol} yet — ask Claude to start it.</p>
+        <p className="text-sm text-muted">אין עדיין ידע על {symbol} — בקש מ-Claude להתחיל.</p>
       )}
       {data && <GraphCanvas symbol={symbol} nodes={data.nodes} edges={data.edges} newIds={newIds} />}
     </section>

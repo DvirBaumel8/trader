@@ -79,26 +79,26 @@ it('shows the currency code instead of $ and says so in the footer for a non-USD
   const row = await screen.findByTestId('fundamentals-q-2026-07-31');
   expect(row).toHaveTextContent('TWD 1.5T');
   expect(row).not.toHaveTextContent('$');
-  expect(screen.getByTestId('fundamentals-balance')).toHaveTextContent('Cash TWD 4.0T');
-  expect(screen.getByText(/Figures in TWD/)).toBeInTheDocument();
+  expect(screen.getByTestId('fundamentals-balance')).toHaveTextContent('מזומן TWD 4.0T');
+  expect(screen.getByText(/הנתונים ב-TWD/)).toBeInTheDocument();
 });
 
 it('shows the next report with expectations only, then past quarters newest first', async () => {
   vi.mocked(api).mockResolvedValue(data);
   renderIt();
   const next = await screen.findByTestId('fundamentals-next');
-  expect(next).toHaveTextContent('Nov 17, 2026');
+  expect(next).toHaveTextContent('17 בנוב׳ 2026');
   expect(next).toHaveTextContent('Q3 FY27');
   expect(next).toHaveTextContent('2.47');
   expect(next).toHaveTextContent('$109.0B');
   expect(vi.mocked(api)).toHaveBeenCalledWith('/knowledge/NVDA/fundamentals');
 
   const row = screen.getByTestId('fundamentals-q-2026-07-31');
-  expect(row).toHaveTextContent('Aug 26, 2026');
+  expect(row).toHaveTextContent('26 באוג׳ 2026');
   expect(row).toHaveTextContent('Q2 FY27');
   expect(row).toHaveTextContent('2.09');
   expect(row).toHaveTextContent('$92.2B');
-  expect(row).toHaveTextContent('+105% YoY');
+  expect(row).toHaveTextContent('+105% מול אשתקד');
   const order = screen.getAllByTestId(/fundamentals-q-/).map((r) => r.getAttribute('data-testid'));
   expect(order).toEqual(['fundamentals-q-2026-07-31', 'fundamentals-q-2026-04-30', 'fundamentals-q-2026-01-31']);
 });
@@ -115,7 +115,7 @@ it('colours a beat green, a miss red, and equal or unestimated plain', async () 
   const equal = within(mixed).getAllByText('$80.0B')[1]; // expected, then actual
   expect(equal).not.toHaveClass('text-up');
   expect(equal).not.toHaveClass('text-down');
-  expect(within(mixed).getByText('−12% YoY')).toBeInTheDocument();
+  expect(within(mixed).getByText('−12%')).toBeInTheDocument();
 
   const none = screen.getByTestId('fundamentals-q-2026-01-31');
   expect(within(none).getByText('1.50')).not.toHaveClass('text-up');
@@ -128,17 +128,17 @@ it('shows a dash for nulls and no YoY line without one', async () => {
   const none = await screen.findByTestId('fundamentals-q-2026-01-31');
   // expected EPS and actual revenue are both null
   expect(within(none).getAllByText('—')).toHaveLength(2);
-  expect(none).not.toHaveTextContent('YoY');
+  expect(none).not.toHaveTextContent('מול אשתקד');
 });
 
 it('shows free cash flow, balance sheet and the update line', async () => {
   vi.mocked(api).mockResolvedValue(data);
   renderIt();
-  expect(await screen.findByText('Free cash flow')).toBeInTheDocument();
+  expect(await screen.findByText('תזרים מזומנים חופשי')).toBeInTheDocument();
   expect(screen.getByText('$45.1B')).toBeInTheDocument();
   expect(screen.getByText('−$1.5B')).toBeInTheDocument();
-  expect(screen.getByTestId('fundamentals-balance')).toHaveTextContent('Cash $62.5B · Debt $38.9B · Net cash $23.6B');
-  expect(screen.getByText('Updated Oct 29 · expectations: Alpha Vantage')).toBeInTheDocument();
+  expect(screen.getByTestId('fundamentals-balance')).toHaveTextContent('מזומן $62.5B · חוב $38.9B · מזומן נטו $23.6B');
+  expect(screen.getByText('עודכן 29 באוק׳ · צפי: Alpha Vantage')).toBeInTheDocument();
 });
 
 it('shows a skeleton while loading', () => {
@@ -148,9 +148,9 @@ it('shows a skeleton while loading', () => {
 });
 
 it('says so when the numbers cannot be loaded', async () => {
-  vi.mocked(api).mockRejectedValue(new ApiError("Couldn't load the numbers right now.", 503));
+  vi.mocked(api).mockRejectedValue(new ApiError('לא הצלחתי לטעון את המספרים כרגע.', 503));
   renderIt();
-  expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load the numbers right now.");
+  expect(await screen.findByRole('alert')).toHaveTextContent('לא הצלחתי לטעון את המספרים כרגע.');
 });
 
 it('only fetches for a fundamentals node, not a text node', async () => {

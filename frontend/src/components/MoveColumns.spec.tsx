@@ -49,11 +49,11 @@ it('renders the cells with the tone class and dashes for nulls', () => {
 
 it('labels the header Today while live and Today (close) when every move is closed', () => {
   const { rerender } = render(<MovesHeader moves={[mv(), mv({ live: false })]} />);
-  expect(screen.getByText('Today')).toBeInTheDocument();
+  expect(screen.getByText('היום')).toBeInTheDocument();
   rerender(<MovesHeader moves={[mv({ live: false }), mv({ live: false })]} />);
-  expect(screen.getByText('Today (close)')).toBeInTheDocument();
+  expect(screen.getByText('היום (סגירה)')).toBeInTheDocument();
   rerender(<MovesHeader moves={undefined} />);
-  expect(screen.getByText('Today')).toBeInTheDocument();
-  expect(screen.getByText('Ticker')).toBeInTheDocument();
+  expect(screen.getByText('היום')).toBeInTheDocument();
+  expect(screen.getByText('טיקר')).toBeInTheDocument();
   expect(screen.getByText('ATR')).toBeInTheDocument();
 });

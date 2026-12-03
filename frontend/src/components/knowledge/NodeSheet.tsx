@@ -42,15 +42,15 @@ export function NodeSheet({
         <h2 className="flex-1 text-base font-semibold">{node.title}</h2>
         <button
           type="button"
-          aria-label="Close"
+          aria-label="סגור"
           onClick={onClose}
           className="-m-1 shrink-0 px-2 py-1 text-xl leading-none text-muted"
         >
           ×
         </button>
       </div>
-      {node.question && <p className="text-sm text-muted">Q: {node.question}</p>}
-      {node.asOf && <p className="text-xs text-muted">As of {node.asOf}</p>}
+      {node.question && <p className="text-sm text-muted">שאלה: {node.question}</p>}
+      {node.asOf && <p className="text-xs text-muted">נכון ל-{node.asOf}</p>}
       {node.type === 'fundamentals' && <FundamentalsTable symbol={symbol} />}
       {node.text && <p className="whitespace-pre-line text-sm">{node.text}</p>}
       {node.sources && node.sources.length > 0 && (
@@ -64,17 +64,17 @@ export function NodeSheet({
           ))}
         </ul>
       )}
-      <p className="text-xs text-muted">Updated {etDate(node.updatedAt)}</p>
+      <p className="text-xs text-muted">עודכן {etDate(node.updatedAt)}</p>
       {neighbours.length > 0 && (
         <div>
-          <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">Connected</h3>
+          <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">מקושרים</h3>
           <ul className="flex flex-wrap gap-2">
             {neighbours.map((n) => (
               <li key={n.node.id}>
                 <button
                   type="button"
                   onClick={() => onSelect(n.node.id)}
-                  className="rounded-lg border border-border px-2.5 py-1.5 text-left text-sm"
+                  className="rounded-lg border border-border px-2.5 py-1.5 text-start text-sm"
                 >
                   <span className="text-xs text-muted">{n.label} · </span>
                   {n.node.title}

@@ -9,24 +9,24 @@ afterEach(cleanup);
 
 describe('EditModeToggle', () => {
   it('offers to start editing when it is off', () => {
-    render(<EditModeToggle on={false} onChange={() => {}} noun="ideas" />);
+    render(<EditModeToggle on={false} onChange={() => {}} noun="רעיונות" />);
     expect(
-      screen.getByRole('button', { name: 'Edit ideas' }),
+      screen.getByRole('button', { name: 'עריכת רעיונות' }),
     ).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('offers to stop when it is on', () => {
-    render(<EditModeToggle on onChange={() => {}} noun="ideas" />);
+    render(<EditModeToggle on onChange={() => {}} noun="רעיונות" />);
     expect(
-      screen.getByRole('button', { name: 'Done editing' }),
+      screen.getByRole('button', { name: 'סיום עריכה' }),
     ).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('reports the flipped value when tapped', async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
-    render(<EditModeToggle on={false} onChange={onChange} noun="entries" />);
-    await user.click(screen.getByRole('button', { name: 'Edit entries' }));
+    render(<EditModeToggle on={false} onChange={onChange} noun="רשומות" />);
+    await user.click(screen.getByRole('button', { name: 'עריכת רשומות' }));
     expect(onChange).toHaveBeenCalledWith(true);
   });
 });

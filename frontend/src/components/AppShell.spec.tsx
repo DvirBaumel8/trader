@@ -26,5 +26,5 @@ it('offers exactly Chat, Holdings, Watch, Earnings and Know', () => {
   );
   expect(screen.getByText('chat content')).toBeInTheDocument();
   const links = screen.getAllByRole('link').map((a) => a.textContent);
-  expect(links).toEqual(['Chat', 'Holdings', 'Watch', 'Earnings', 'Know']);
+  expect(links).toEqual(['צ׳אט', 'החזקות', 'מעקב', 'דוחות', 'ידע']);
 });

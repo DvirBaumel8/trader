@@ -1,7 +1,9 @@
 {
   "name": "Trader",
   "short_name": "Trader",
-  "description": "Portfolio and trading diary",
+  "description": "החזקות ורשימת מעקב לסוחר",
+  "lang": "he",
+  "dir": "rtl",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

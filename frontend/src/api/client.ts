@@ -51,10 +51,9 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new ApiError(
-      body.message ?? `Request failed (${res.status})`,
-      res.status,
-    );
+    // Nest validation errors carry an array of English messages: show a plain Hebrew one instead.
+    const message = typeof body.message === 'string' && body.message ? body.message : `הבקשה נכשלה (${res.status})`;
+    throw new ApiError(message, res.status);
   }
   return res.json() as Promise<T>;
 }

@@ -38,7 +38,7 @@ export function Holdings() {
     onSuccess: (r) => {
       setSymbol('');
       setResult(
-        summarize([['Added', r.added], ['Already held', r.already], ["Couldn't find", r.notFound]]),
+        summarize([['נוספו', r.added], ['כבר בהחזקות', r.already], ['לא נמצאו', r.notFound]]),
       );
       void refresh();
     },
@@ -58,37 +58,38 @@ export function Holdings() {
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Holdings</h1>
+        <h1 className="text-lg font-semibold">החזקות</h1>
         <div className="flex items-center gap-2">
           <AtrToggle on={showAtr} onChange={setShowAtr} />
           <EditModeToggle on={editing} onChange={(next) => {
               setEditing(next);
               if (next && sort) setSort(null);
               if (!next) setConfirming(null);
-            }} noun="holdings" />
+            }} noun="החזקות" />
         </div>
       </div>
 
       <div className="flex gap-2">
         <input
           className={inputClasses('md', 'uppercase placeholder:normal-case')}
-          placeholder="Tickers — e.g. GSIT, LMND NVDA"
+          dir="auto"
+          placeholder="טיקרים — למשל GSIT, LMND NVDA"
           value={symbol}
           autoCapitalize="characters"
           autoCorrect="off"
           onChange={(e) => setSymbol(e.target.value)}
         />
         <Button variant="accent" className="shrink-0 whitespace-nowrap" disabled={!canAdd} onClick={() => add.mutate(tickers)}>
-          Add
+          הוסף
         </Button>
       </div>
       {result && <p className="text-sm text-muted">{result}</p>}
       {add.isError && <p className="text-sm text-down">{(add.error as Error).message}</p>}
 
-      {isLoading && <p className="text-sm text-muted">Loading…</p>}
-      {isError && <p className="text-sm text-down">Couldn’t load your holdings.</p>}
+      {isLoading && <p className="text-sm text-muted">טוען…</p>}
+      {isError && <p className="text-sm text-down">לא הצלחתי לטעון את ההחזקות שלך.</p>}
       {data && data.length === 0 && (
-        <p className="text-sm text-muted">No holdings yet. Tell the chat “bought LMND”, or add one above.</p>
+        <p className="text-sm text-muted">אין עדיין החזקות. כתוב בצ׳אט “קניתי LMND” או הוסף למעלה.</p>
       )}
 
       {showAtr && !editing && data && data.length > 0 && <MovesHeader moves={moves.data} sort={activeSort} onSort={(k) => setSort(nextSort(sort, k))} />}
@@ -111,11 +112,11 @@ export function Holdings() {
             <span className="min-w-0 flex-1 truncate text-sm text-muted">{h.name}</span>
             {showAtr && !editing && <MoveCells symbol={h.symbol} move={moveOf(h.symbol)} />}
             {editing && confirming !== h.symbol && (
-              <Button className="shrink-0 whitespace-nowrap" onClick={() => setConfirming(h.symbol)}>Remove</Button>
+              <Button className="shrink-0 whitespace-nowrap" onClick={() => setConfirming(h.symbol)}>הסר</Button>
             )}
             {editing && confirming === h.symbol && (
-              <Button variant="danger" className="shrink-0 whitespace-nowrap" aria-label="Confirm remove" onClick={() => remove.mutate(h.symbol)}>
-                Remove {h.symbol}
+              <Button variant="danger" className="shrink-0 whitespace-nowrap" aria-label="אישור הסרה" onClick={() => remove.mutate(h.symbol)}>
+                הסר {h.symbol}
               </Button>
             )}
           </>

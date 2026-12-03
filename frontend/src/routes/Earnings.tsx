@@ -7,22 +7,21 @@ import { usePersistentState } from '../lib/persistentState';
 type Filter = 'both' | 'holdings' | 'watchlist';
 type Sort = 'soonest' | 'az';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// Calendar dates come as YYYY-MM-DD; format them as UTC midnight so no timezone can shift the day.
+const MONTH_DAY = new Intl.DateTimeFormat('he-IL', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const WEEKDAY = new Intl.DateTimeFormat('he-IL', { weekday: 'short', timeZone: 'UTC' });
 
 /** Display only: split the string so no timezone can shift the day. */
 function parts(ymd: string) {
   const [y, m, d] = ymd.split('-').map(Number);
   return { y, m, d };
 }
-const monthDay = (ymd: string) => {
-  const { m, d } = parts(ymd);
-  return `${MONTHS[m - 1]} ${d}`;
-};
-const weekdayDay = (ymd: string) => {
+const utcDate = (ymd: string) => {
   const { y, m, d } = parts(ymd);
-  return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d}`;
+  return new Date(Date.UTC(y, m - 1, d));
 };
+const monthDay = (ymd: string) => MONTH_DAY.format(utcDate(ymd));
+const weekdayDay = (ymd: string) => `${WEEKDAY.format(utcDate(ymd))} ${parts(ymd).d}`;
 
 const TIMING_ICON: Record<EarningsTiming, string> = {
   before_open: '☀',
@@ -37,9 +36,9 @@ const matches = (filter: Filter, source: EarningsSource) =>
 const sourceMark = (s: EarningsSource) => (s === 'holding' ? '●' : '○');
 
 function daysLabel(n: number): string {
-  if (n === 0) return 'today';
-  if (n === 1) return '1 day';
-  return `${n} days`;
+  if (n === 0) return 'היום';
+  if (n === 1) return 'מחר';
+  return `${n} ימים`;
 }
 
 function Segmented<T extends string>({
@@ -88,9 +87,9 @@ function Cell({ entry, hasGraph }: { entry: EarningsEntry; hasGraph: boolean }) 
 }
 
 const EMPTY: Record<Filter, string> = {
-  both: 'No earnings this week for your holdings or watchlist.',
-  holdings: 'No earnings this week for your holdings.',
-  watchlist: 'No earnings this week for your watchlist.',
+  both: 'אין דוחות השבוע בהחזקות או ברשימת המעקב שלך.',
+  holdings: 'אין דוחות השבוע בהחזקות שלך.',
+  watchlist: 'אין דוחות השבוע ברשימת המעקב שלך.',
 };
 
 export function Earnings() {
@@ -99,7 +98,7 @@ export function Earnings() {
   const [filter, setFilter] = usePersistentState<Filter>('trader.earnings.filter.v1', 'both', Infinity);
   const [sort, setSort] = usePersistentState<Sort>('trader.earnings.sort.v1', 'soonest', Infinity);
 
-  const title = data ? `Earnings · ${monthDay(data.weekStart)} – ${monthDay(data.weekEnd)}` : 'Earnings';
+  const title = data ? `דוחות · ${monthDay(data.weekStart)} – ${monthDay(data.weekEnd)}` : 'דוחות';
 
   const anyInWeek = data?.days.some((d) => d.entries.some((e) => matches(filter, e.source))) ?? false;
   const upcoming = (data?.upcoming ?? []).filter((u) => matches(filter, u.source));
@@ -110,13 +109,13 @@ export function Earnings() {
       <h1 className="text-lg font-semibold">{title}</h1>
 
       <Segmented
-        label="Filter"
+        label="סינון"
         value={filter}
         onChange={setFilter}
         options={[
-          { value: 'both', label: 'Both' },
-          { value: 'holdings', label: 'Holdings' },
-          { value: 'watchlist', label: 'Watchlist' },
+          { value: 'both', label: 'הכול' },
+          { value: 'holdings', label: 'החזקות' },
+          { value: 'watchlist', label: 'מעקב' },
         ]}
       />
 
@@ -127,7 +126,7 @@ export function Earnings() {
           ))}
         </div>
       )}
-      {isError && <p className="text-sm text-down">Couldn’t load earnings dates right now.</p>}
+      {isError && <p className="text-sm text-down">לא הצלחתי לטעון את תאריכי הדוחות כרגע.</p>}
 
       {data && (
         <>
@@ -149,22 +148,22 @@ export function Earnings() {
             ))}
           </div>
           {!anyInWeek && <p className="text-sm text-muted">{EMPTY[filter]}</p>}
-          <p className="text-xs text-muted">☀ before open · 🌙 after close · ● holding · ○ watchlist · ~ estimated date</p>
+          <p className="text-xs text-muted">☀ לפני פתיחה · 🌙 אחרי סגירה · ● החזקה · ○ מעקב · ~ תאריך משוער</p>
 
           <div className="flex items-center justify-between pt-2">
-            <h2 className="text-base font-semibold">Next earnings</h2>
+            <h2 className="text-base font-semibold">הדוחות הבאים</h2>
             <Segmented
-              label="Sort"
+              label="מיון"
               value={sort}
               onChange={setSort}
               options={[
-                { value: 'soonest', label: 'Soonest' },
+                { value: 'soonest', label: 'הקרוב ראשון' },
                 { value: 'az', label: 'A–Z' },
               ]}
             />
           </div>
           {rows.length === 0 ? (
-            <p className="text-sm text-muted">Nothing to show yet — add holdings or watch some tickers.</p>
+            <p className="text-sm text-muted">אין מה להציג עדיין — הוסף החזקות או עקוב אחרי טיקרים.</p>
           ) : (
             <ul className="divide-y divide-border rounded-lg border border-border">
               {rows.map((u) => (

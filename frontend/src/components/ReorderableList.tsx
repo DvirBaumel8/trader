@@ -93,9 +93,9 @@ function SortableRow({
           ref={setActivatorNodeRef}
           {...attributes}
           {...listeners}
-          aria-label={`Reorder ${id}`}
+          aria-label={`שינוי סדר ${id}`}
           style={{ touchAction: 'none' }}
-          className="-ml-1 shrink-0 cursor-grab select-none px-1.5 py-1 text-lg leading-none text-muted"
+          className="-ms-1 shrink-0 cursor-grab select-none px-1.5 py-1 text-lg leading-none text-muted"
         >
           ≡
         </button>

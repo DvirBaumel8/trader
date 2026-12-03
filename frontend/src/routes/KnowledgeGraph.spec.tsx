@@ -99,8 +99,8 @@ it('shows the header and node titles', async () => {
   renderIt();
   expect(await screen.findByRole('button', { name: 'CEO' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Summary' })).toBeInTheDocument();
-  expect(screen.getByText('Updated Oct 29 · v7')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: '‹ Knowledge' })).toHaveAttribute('href', '/knowledge');
+  expect(screen.getByText('עודכן 29 באוק׳ · v7')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'ידע' })).toHaveAttribute('href', '/knowledge');
 });
 
 it('marks nodes updated after the first-seen lastViewedAt as new, and keeps that after a refetch', async () => {
@@ -139,18 +139,18 @@ it('opens a sheet with question, text and sources, switches via neighbours, and 
   renderIt();
   await userEvent.click(await screen.findByRole('button', { name: 'CEO' }));
   const sheet = screen.getByTestId('kg-sheet');
-  expect(within(sheet).getByText('Q: Who is the CEO?')).toBeInTheDocument();
+  expect(within(sheet).getByText('שאלה: Who is the CEO?')).toBeInTheDocument();
   expect(within(sheet).getByText('The chief.')).toBeInTheDocument();
   const link = within(sheet).getByRole('link', { name: 'Annual report' });
   expect(link).toHaveAttribute('href', 'https://example.com/ar');
   expect(link).toHaveAttribute('target', '_blank');
   expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-  expect(within(sheet).getByText('Updated Oct 29')).toBeInTheDocument();
+  expect(within(sheet).getByText('עודכן 29 באוק׳')).toBeInTheDocument();
 
   await userEvent.click(within(sheet).getByRole('button', { name: /Leadership/ }));
   expect(within(screen.getByTestId('kg-sheet')).getByText('Overview text.')).toBeInTheDocument();
 
-  await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+  await userEvent.click(screen.getByRole('button', { name: 'סגור' }));
   expect(screen.queryByTestId('kg-sheet')).not.toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: 'Summary' }));
@@ -161,14 +161,14 @@ it('opens a sheet with question, text and sources, switches via neighbours, and 
 it('says so when there is no graph', async () => {
   mockApi(null);
   renderIt();
-  expect(await screen.findByText('No knowledge on NVDA yet — ask Claude to start it.')).toBeInTheDocument();
+  expect(await screen.findByText('אין עדיין ידע על NVDA — בקש מ-Claude להתחיל.')).toBeInTheDocument();
   expect(viewed).toHaveLength(0);
 });
 
 it('shows an error', async () => {
   vi.mocked(api).mockRejectedValue(new Error('boom'));
   renderIt();
-  expect(await screen.findByText('Couldn’t load this graph right now.')).toBeInTheDocument();
+  expect(await screen.findByText('לא הצלחתי לטעון את הגרף הזה כרגע.')).toBeInTheDocument();
 });
 
 it('closes the sheet on Escape', async () => {

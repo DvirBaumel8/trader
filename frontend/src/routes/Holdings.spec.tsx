@@ -38,7 +38,7 @@ it('lists holdings by symbol and name, with no direction', async () => {
 it('explains an empty list and points at the chat', async () => {
   vi.mocked(api).mockResolvedValue([]);
   renderIt();
-  expect(await screen.findByText(/No holdings yet/)).toBeInTheDocument();
+  expect(await screen.findByText(/אין עדיין החזקות/)).toBeInTheDocument();
 });
 
 it('adds several tickers at once and summarises the result', async () => {
@@ -48,16 +48,16 @@ it('adds several tickers at once and summarises the result', async () => {
       : Promise.resolve([]),
   );
   renderIt();
-  const box = await screen.findByPlaceholderText('Tickers — e.g. GSIT, LMND NVDA');
+  const box = await screen.findByPlaceholderText('טיקרים — למשל GSIT, LMND NVDA');
   await userEvent.type(box, '1. gsit, usar; NVDA 2) xyz');
-  await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+  await userEvent.click(screen.getByRole('button', { name: 'הוסף' }));
   await waitFor(() =>
     expect(api).toHaveBeenCalledWith('/holdings', {
       method: 'POST',
       body: JSON.stringify({ symbols: ['gsit', 'usar', 'NVDA', 'xyz'] }),
     }),
   );
-  expect(await screen.findByText("Added: GSIT, USAR · Already held: NVDA · Couldn't find: XYZ")).toBeInTheDocument();
+  expect(await screen.findByText('נוספו: GSIT, USAR · כבר בהחזקות: NVDA · לא נמצאו: XYZ')).toBeInTheDocument();
   expect(box).toHaveValue('');
 });
 
@@ -65,11 +65,11 @@ it('removes only after edit mode and a second tap', async () => {
   vi.mocked(api).mockResolvedValue([{ symbol: 'LMND', name: null }]);
   renderIt();
   await screen.findByTestId('holding-LMND');
-  expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
-  await userEvent.click(screen.getByRole('button', { name: 'Edit holdings' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+  expect(screen.queryByRole('button', { name: 'הסר' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת החזקות' }));
+  await userEvent.click(screen.getByRole('button', { name: 'הסר' }));
   expect(api).not.toHaveBeenCalledWith('/holdings/LMND', { method: 'DELETE' });
-  await userEvent.click(screen.getByRole('button', { name: 'Confirm remove' }));
+  await userEvent.click(screen.getByRole('button', { name: 'אישור הסרה' }));
   await waitFor(() => expect(api).toHaveBeenCalledWith('/holdings/LMND', { method: 'DELETE' }));
 });
 
@@ -81,31 +81,31 @@ it('shows why a remove failed and returns the row to normal', async () => {
   );
   renderIt();
   await screen.findByTestId('holding-LMND');
-  await userEvent.click(screen.getByRole('button', { name: 'Edit holdings' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Confirm remove' }));
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת החזקות' }));
+  await userEvent.click(screen.getByRole('button', { name: 'הסר' }));
+  await userEvent.click(screen.getByRole('button', { name: 'אישור הסרה' }));
   expect(await screen.findByText("You don't hold LMND")).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Confirm remove' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'הסר' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'אישור הסרה' })).toBeNull();
 });
 
 it('leaving edit mode resets a pending remove confirmation', async () => {
   vi.mocked(api).mockResolvedValue([{ symbol: 'LMND', name: null }]);
   renderIt();
   await screen.findByTestId('holding-LMND');
-  await userEvent.click(screen.getByRole('button', { name: 'Edit holdings' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Done editing' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Edit holdings' }));
-  expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Confirm remove' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת החזקות' }));
+  await userEvent.click(screen.getByRole('button', { name: 'הסר' }));
+  await userEvent.click(screen.getByRole('button', { name: 'סיום עריכה' }));
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת החזקות' }));
+  expect(screen.getByRole('button', { name: 'הסר' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'אישור הסרה' })).toBeNull();
 });
 
 it('keeps Add disabled and calls nothing for input with no tickers', async () => {
   vi.mocked(api).mockResolvedValue([]);
   renderIt();
-  await userEvent.type(await screen.findByPlaceholderText('Tickers — e.g. GSIT, LMND NVDA'), ' , ; 1.');
-  expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled();
+  await userEvent.type(await screen.findByPlaceholderText('טיקרים — למשל GSIT, LMND NVDA'), ' , ; 1.');
+  expect(screen.getByRole('button', { name: 'הוסף' })).toBeDisabled();
   expect(api).not.toHaveBeenCalledWith('/holdings', expect.anything());
 });
 
@@ -128,7 +128,7 @@ const layoutRows = () => {
 };
 const moveDown = async (symbol: string) => {
   layoutRows();
-  screen.getByRole('button', { name: `Reorder ${symbol}` }).focus();
+  screen.getByRole('button', { name: `שינוי סדר ${symbol}` }).focus();
   await userEvent.keyboard(' ');
   await userEvent.keyboard('{ArrowDown}');
   await userEvent.keyboard(' ');
@@ -138,17 +138,17 @@ it('shows drag handles only in edit mode', async () => {
   reorderMock();
   renderIt();
   await screen.findByTestId('holding-LMND');
-  expect(screen.queryByRole('button', { name: /^Reorder / })).toBeNull();
-  await userEvent.click(screen.getByRole('button', { name: 'Edit holdings' }));
-  expect(screen.getByRole('button', { name: 'Reorder LMND' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Reorder TSLA' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^שינוי סדר / })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת החזקות' }));
+  expect(screen.getByRole('button', { name: 'שינוי סדר LMND' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'שינוי סדר TSLA' })).toBeInTheDocument();
 });
 
 it('saves a keyboard reorder as the full new sequence', async () => {
   reorderMock();
   renderIt();
   await screen.findByTestId('holding-LMND');
-  await userEvent.click(screen.getByRole('button', { name: 'Edit holdings' }));
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת החזקות' }));
   await moveDown('LMND');
   await waitFor(() =>
     expect(api).toHaveBeenCalledWith('/holdings/order', {
@@ -162,7 +162,7 @@ it('puts the rows back and says why when saving the order fails', async () => {
   reorderMock('Unknown symbol in order: LMND');
   renderIt();
   await screen.findByTestId('holding-LMND');
-  await userEvent.click(screen.getByRole('button', { name: 'Edit holdings' }));
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת החזקות' }));
   await moveDown('LMND');
   expect(await screen.findByText('Unknown symbol in order: LMND')).toBeInTheDocument();
   await waitFor(() => expect(symbols()).toEqual(['LMND', 'TSLA']));
@@ -179,8 +179,8 @@ it('shows no ATR columns and fetches no moves until Show ATR is on', async () =>
   movesApi([]);
   renderIt();
   await screen.findByTestId('holding-LMND');
-  expect(screen.getByRole('button', { name: 'Show ATR' })).toHaveAttribute('aria-pressed', 'false');
-  expect(screen.queryByText('Ticker')).toBeNull();
+  expect(screen.getByRole('button', { name: 'הצג ATR' })).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.queryByText('טיקר')).toBeNull();
   expect(screen.queryByTestId('atr-LMND')).toBeNull();
   expect(movesCalls()).toHaveLength(0);
 });
@@ -193,19 +193,19 @@ it('Show ATR adds the columns, colours big moves, and is remembered', async () =
   ]);
   renderIt();
   await screen.findByTestId('holding-LMND');
-  await userEvent.click(screen.getByRole('button', { name: 'Show ATR' }));
+  await userEvent.click(screen.getByRole('button', { name: 'הצג ATR' }));
   expect(await screen.findByTestId('atr-LMND')).toHaveTextContent('3.2%');
   expect(screen.getByTestId('today-LMND')).toHaveTextContent('+4.1%');
   expect(screen.getByTestId('today-LMND')).toHaveClass('text-up');
   expect(screen.getByTestId('today-TSLA')).toHaveTextContent('—');
-  expect(screen.getByText('Today (close)')).toBeInTheDocument();
+  expect(screen.getByText('היום (סגירה)')).toBeInTheDocument();
   expect(movesCalls()[0][0]).toBe('/market/moves?symbols=LMND,TSLA');
-  expect(screen.getByRole('button', { name: 'Hide ATR' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'הסתר ATR' })).toHaveAttribute('aria-pressed', 'true');
 
   cleanup();
   renderIt();
   expect(await screen.findByTestId('atr-LMND')).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Hide ATR' }));
+  await userEvent.click(screen.getByRole('button', { name: 'הסתר ATR' }));
   expect(screen.queryByTestId('atr-LMND')).toBeNull();
 });
 
@@ -219,15 +219,15 @@ it('hides the ATR columns and header while editing, and restores them after', as
     ),
   );
   renderIt();
-  await userEvent.click(await screen.findByRole('button', { name: 'Show ATR' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'הצג ATR' }));
   expect(await screen.findByTestId('today-LMND')).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Edit holdings' }));
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת החזקות' }));
   expect(screen.queryByTestId('atr-LMND')).toBeNull();
   expect(screen.queryByTestId('today-LMND')).toBeNull();
   expect(screen.queryByTestId('moves-header')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Hide ATR' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'הסתר ATR' })).toBeInTheDocument();
   expect(screen.getByText('LMND')).not.toHaveClass('text-up');
-  await userEvent.click(screen.getByRole('button', { name: 'Done editing' }));
+  await userEvent.click(screen.getByRole('button', { name: 'סיום עריכה' }));
   expect(screen.getByTestId('today-LMND')).toBeInTheDocument();
   expect(screen.getByTestId('moves-header')).toBeInTheDocument();
 });
@@ -235,7 +235,7 @@ it('hides the ATR columns and header while editing, and restores them after', as
 it('keeps the bulk-add placeholder in normal case', async () => {
   vi.mocked(api).mockResolvedValue([]);
   renderIt();
-  const box = await screen.findByPlaceholderText('Tickers — e.g. GSIT, LMND NVDA');
+  const box = await screen.findByPlaceholderText('טיקרים — למשל GSIT, LMND NVDA');
   expect(box.className).toContain('placeholder:normal-case');
 });
 
@@ -255,10 +255,10 @@ it('sorts by Today with a tap cycle, never saves an order, resets on edit, and i
     ),
   );
   renderIt();
-  await userEvent.click(await screen.findByRole('button', { name: 'Show ATR' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'הצג ATR' }));
   await screen.findByTestId('today-CCC');
   const order = () => screen.getAllByTestId(/^holding-/).map((el) => el.getAttribute('data-testid')!.slice(8));
-  const header = () => screen.getByRole('button', { name: /^Sort by Today/ });
+  const header = () => screen.getByRole('button', { name: /^מיון לפי היום/ });
   expect(order()).toEqual(['AAA', 'BBB', 'CCC']);
   expect(header()).toHaveAttribute('aria-sort', 'none');
 
@@ -279,10 +279,10 @@ it('sorts by Today with a tap cycle, never saves an order, resets on edit, and i
   await waitFor(() => expect(screen.getByTestId('today-CCC')).toHaveTextContent('+5.0%'));
   expect(order()).toEqual(['CCC', 'AAA', 'BBB']);
 
-  await userEvent.click(screen.getByRole('button', { name: 'Edit holdings' }));
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת החזקות' }));
   expect(order()).toEqual(['AAA', 'BBB', 'CCC']);
-  expect(screen.getAllByRole('button', { name: /^Reorder / })).toHaveLength(3);
-  await userEvent.click(screen.getByRole('button', { name: 'Done editing' }));
+  expect(screen.getAllByRole('button', { name: /^שינוי סדר / })).toHaveLength(3);
+  await userEvent.click(screen.getByRole('button', { name: 'סיום עריכה' }));
   expect(order()).toEqual(['AAA', 'BBB', 'CCC']);
   expect(vi.mocked(api).mock.calls.some(([, o]) => (o as { method?: string } | undefined)?.method === 'PUT' || (o as { method?: string } | undefined)?.method === 'POST' || (o as { method?: string } | undefined)?.method === 'DELETE')).toBe(false);
 });
@@ -301,7 +301,7 @@ it('keeps My order and shows no arrow while a saved Today sort waits for its num
   await screen.findByTestId('holding-AAA');
   const order = () => screen.getAllByTestId(/^holding-/).map((el) => el.getAttribute('data-testid')!.slice(8));
   expect(order()).toEqual(['AAA', 'CCC', 'BBB']);
-  expect(screen.getByRole('button', { name: 'Sort by Today' })).toHaveAttribute('aria-sort', 'none');
+  expect(screen.getByRole('button', { name: 'מיון לפי היום' })).toHaveAttribute('aria-sort', 'none');
   release([
     { symbol: 'AAA', atrPercent: 2, movePercent: 1, live: true, asOf: null },
     { symbol: 'BBB', atrPercent: 2, movePercent: 3, live: true, asOf: null },
@@ -322,9 +322,9 @@ it('links each ticker to its graph, with a dot only where one exists; plain text
   const link = await screen.findByRole('link', { name: 'LMND' });
   expect(link).toHaveAttribute('href', '/knowledge/LMND');
   expect(screen.getByRole('link', { name: 'TSLA' })).toHaveAttribute('href', '/knowledge/TSLA');
-  await waitFor(() => expect(screen.getAllByRole('img', { name: 'has knowledge' })).toHaveLength(1));
-  expect(within(screen.getByTestId('holding-LMND')).getByRole('img', { name: 'has knowledge' })).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Edit holdings' }));
+  await waitFor(() => expect(screen.getAllByRole('img', { name: 'יש ידע' })).toHaveLength(1));
+  expect(within(screen.getByTestId('holding-LMND')).getByRole('img', { name: 'יש ידע' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת החזקות' }));
   expect(screen.queryByRole('link', { name: 'LMND' })).toBeNull();
   expect(screen.getByText('LMND')).toBeInTheDocument();
 });
@@ -335,5 +335,5 @@ it('still lists tickers, without dots, when the knowledge list fails', async () 
   );
   renderIt();
   expect(await screen.findByRole('link', { name: 'LMND' })).toBeInTheDocument();
-  expect(screen.queryByRole('img', { name: 'has knowledge' })).toBeNull();
+  expect(screen.queryByRole('img', { name: 'יש ידע' })).toBeNull();
 });
