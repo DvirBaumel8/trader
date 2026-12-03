@@ -57,6 +57,7 @@ After a company reports, offer to refresh `last-call` and anything else dated, a
 
 ## Growing it
 
+- Write graphs in Hebrew (the app is Hebrew-only). Keep company and product names, tickers, quarter labels and technical terms in English letters; standard node titles: נתונים פיננסיים, הנהלה, איך הם מרוויחים, לאן הולך הדולר הבא, שיחת הרווחים האחרונה, סיכונים עיקריים, מתחרים, חפיר (Moat).
 - Add only what the owner asked for. One short paragraph per node, about 80 words, unless asked for more.
 - Attach the new node to the node under discussion. If that is unclear, attach it to `summary`.
 - Keep edge labels short ("CEO", "segment", "risk").
