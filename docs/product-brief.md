@@ -83,7 +83,7 @@ do for him, and grows one case at a time.
 
 Conversation history, notes or memory; prompt design (a later session); other
 market-data questions (price, earnings, list scans) until the owner asks for
-them; voice beyond keyboard dictation; Hebrew; seeding from old data; dropping
+them; voice beyond keyboard dictation; other languages (the app is Hebrew only, right-to-left); seeding from old data; dropping
 the old tables; target prices on the watchlist. Also still out: options,
 crypto, broker integration, tax reporting, price alerts, multi-currency.
 

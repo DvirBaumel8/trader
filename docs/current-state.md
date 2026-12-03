@@ -46,12 +46,17 @@ plus Login:
   In Holdings, Watchlist and Earnings a ticker is a link to its graph, with a
   small dot when one exists.
 
+The whole app is in Hebrew and right-to-left (`<html lang="he" dir="rtl">`, logical
+Tailwind classes, tickers and numbers kept left-to-right with `dir="ltr"`; dates
+use `he-IL`). The knowledge-graph canvas stays left-to-right inside the page.
+User-facing API errors and chat replies are Hebrew; error codes and the `kb`
+tool's messages stay English.
+
 Chat routing: a free Gemini model (`gemini-3.5-flash-lite`) reads each message and
 picks one of buy, sell, watch, unwatch or none; the backend validates and
 performs it. The model never writes, and a message containing `?` never
 performs an action. Several tickers can be pasted at once (up to 50). The
-reply is a short summary, for example `Added: NVDA` or `Sold and moved
-to watchlist: NVDA`. Anything else gives a Gemini prompt with Copy, Copy & open Gemini and Clear buttons;
+reply is a short summary, in Hebrew, for example `נוספו: NVDA`. Anything else gives a Gemini prompt with Copy, Copy & open Gemini and Clear buttons;
 so does a failed model call or a missing `GEMINI_API_KEY`, with a note that
 it could not be read automatically. The moving-average check was removed from
 chat (its code, with quotes and price history, is parked in
