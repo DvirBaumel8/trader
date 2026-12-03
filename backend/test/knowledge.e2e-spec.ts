@@ -220,14 +220,14 @@ describe('Knowledge (e2e)', () => {
     it('is rejected on every other route', async () => {
       for (const path of ['/holdings', '/watchlist', '/earnings/week']) {
         const res = await http(app, key).get(path).expect(401);
-        expect(res.body.message).toBe('API key not allowed here');
+        expect(res.body.message).toBe('מפתח ה-API אינו מורשה כאן');
       }
       await http(app, key).post('/assistant').send({ message: 'hi' }).expect(401);
     });
 
     it('rejects an unknown kb_ key everywhere', async () => {
       const res = await http(app, 'kb_x').get('/knowledge').expect(401);
-      expect(res.body.message).toBe('Invalid API key');
+      expect(res.body.message).toBe('מפתח API לא תקין');
       await http(app, 'kb_x').get('/holdings').expect(401);
     });
 

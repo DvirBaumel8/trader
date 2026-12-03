@@ -8,18 +8,18 @@ import { LlmClient } from '../src/llm/llm.client.js';
 import { yahooStub } from './yahoo-stub.js';
 
 const routes: Record<string, unknown> = {
-  'bought LMND and NVDA': { action: 'buy', symbols: ['LMND', 'NVDA'] },
-  'Bought: 1. TSLA 2. ZZZZ': { action: 'buy', symbols: ['TSLA', 'ZZZZ'] },
-  'sold LMND': { action: 'sell', symbols: ['LMND'] },
-  'sold AAPL': { action: 'sell', symbols: ['AAPL'] },
-  'watch AMD': { action: 'watch', symbols: ['AMD'] },
-  'unwatch AMD': { action: 'unwatch', symbols: ['AMD'] },
-  'should I buy NVDA?': { action: 'buy', symbols: ['NVDA'] },
+  'קניתי את LMND ואת NVDA': { action: 'buy', symbols: ['LMND', 'NVDA'] },
+  'קניתי: 1. TSLA 2. ZZZZ': { action: 'buy', symbols: ['TSLA', 'ZZZZ'] },
+  'מכרתי את LMND': { action: 'sell', symbols: ['LMND'] },
+  'מכרתי את AAPL': { action: 'sell', symbols: ['AAPL'] },
+  'תעקוב אחרי AMD': { action: 'watch', symbols: ['AMD'] },
+  'תוריד מהרשימה את AMD': { action: 'unwatch', symbols: ['AMD'] },
+  'כדאי לי לקנות NVDA?': { action: 'buy', symbols: ['NVDA'] },
 };
 const llmStub = {
   isConfigured: () => true,
   generateJson: async ({ user }: { user: string }) => {
-    if (user === 'model is down') throw new Error('503');
+    if (user === 'המודל מושבת') throw new Error('503');
     return routes[user] ?? { action: 'none', symbols: [] };
   },
 };
@@ -57,55 +57,55 @@ describe('Assistant (e2e)', () => {
   const watchedSymbols = async () => (await http(app, token).get('/watchlist')).body.map((w: { symbol: string }) => w.symbol);
 
   it('buys several tickers, then reports them as already held', async () => {
-    expect((await say('bought LMND and NVDA')).body).toEqual({ kind: 'done', message: 'Added: LMND, NVDA' });
-    expect((await say('bought LMND and NVDA')).body).toEqual({ kind: 'done', message: 'Already held: LMND, NVDA' });
+    expect((await say('קניתי את LMND ואת NVDA')).body).toEqual({ kind: 'done', message: 'נוספו: LMND, NVDA' });
+    expect((await say('קניתי את LMND ואת NVDA')).body).toEqual({ kind: 'done', message: 'כבר בהחזקות: LMND, NVDA' });
   });
 
   it('buys from a numbered list and skips the unknown ticker', async () => {
-    expect((await say('Bought: 1. TSLA 2. ZZZZ')).body).toEqual({ kind: 'done', message: "Added: TSLA\nCouldn't find: ZZZZ" });
+    expect((await say('קניתי: 1. TSLA 2. ZZZZ')).body).toEqual({ kind: 'done', message: "נוספו: TSLA\nלא נמצאו: ZZZZ" });
     expect(await heldSymbols()).toEqual(['TSLA']);
   });
 
   it('sell removes the holding and moves it to the watchlist', async () => {
-    await say('bought LMND and NVDA');
-    expect((await say('sold LMND')).body).toEqual({ kind: 'done', message: 'Sold and moved to watchlist: LMND' });
+    await say('קניתי את LMND ואת NVDA');
+    expect((await say('מכרתי את LMND')).body).toEqual({ kind: 'done', message: 'נמכרו והועברו לרשימת המעקב: LMND' });
     expect(await heldSymbols()).not.toContain('LMND');
     expect(await watchedSymbols()).toContain('LMND');
   });
 
   it('selling something not held reports it and does not watch it', async () => {
-    expect((await say('sold AAPL')).body).toEqual({ kind: 'done', message: 'Not held: AAPL' });
+    expect((await say('מכרתי את AAPL')).body).toEqual({ kind: 'done', message: 'לא בהחזקות: AAPL' });
     expect(await watchedSymbols()).not.toContain('AAPL');
   });
 
   it('watches and unwatches', async () => {
-    expect((await say('watch AMD')).body).toEqual({ kind: 'done', message: 'Watching: AMD' });
-    expect((await say('watch AMD')).body).toEqual({ kind: 'done', message: 'Already watching: AMD' });
-    expect((await say('unwatch AMD')).body).toEqual({ kind: 'done', message: 'Stopped watching: AMD' });
-    expect((await say('unwatch AMD')).body).toEqual({ kind: 'done', message: 'Not on watchlist: AMD' });
+    expect((await say('תעקוב אחרי AMD')).body).toEqual({ kind: 'done', message: 'במעקב: AMD' });
+    expect((await say('תעקוב אחרי AMD')).body).toEqual({ kind: 'done', message: 'כבר במעקב: AMD' });
+    expect((await say('תוריד מהרשימה את AMD')).body).toEqual({ kind: 'done', message: 'הוסרו מהמעקב: AMD' });
+    expect((await say('תוריד מהרשימה את AMD')).body).toEqual({ kind: 'done', message: 'לא ברשימת המעקב: AMD' });
   });
 
   it('a question never acts', async () => {
-    expect((await say('should I buy NVDA?')).body.kind).toBe('prompt');
+    expect((await say('כדאי לי לקנות NVDA?')).body.kind).toBe('prompt');
     expect(await heldSymbols()).toEqual([]);
   });
 
   it('falls back to a prompt with a note when the model is down', async () => {
-    const res = await say('model is down');
+    const res = await say('המודל מושבת');
     expect(res.body.kind).toBe('prompt');
-    expect(res.body.note).toBe("Couldn't read that automatically — here's a prompt instead.");
+    expect(res.body.note).toBe('לא הצלחתי להבין את זה אוטומטית — הנה פרומפט במקום.');
   });
 
   it('turns anything else into a prompt with holdings and watchlist', async () => {
-    await say('bought LMND and NVDA');
-    await say('watch AMD');
-    const res = await say('what do you think about my portfolio?');
+    await say('קניתי את LMND ואת NVDA');
+    await say('תעקוב אחרי AMD');
+    const res = await say('מה דעתך על התיק שלי?');
     expect(res.body.kind).toBe('prompt');
     expect(res.body).not.toHaveProperty('note');
-    expect(res.body.text).toContain('My holdings: LMND, NVDA');
-    expect(res.body.text).toContain('My watchlist: AMD');
-    expect(res.body.text).toContain('My question:\nwhat do you think about my portfolio?');
-    expect(res.body.text).toMatch(/^Date: [A-Z][a-z]{2} \d{1,2}, \d{4} \(New York time\)/);
+    expect(res.body.text).toContain('ההחזקות שלי: LMND, NVDA');
+    expect(res.body.text).toContain('רשימת המעקב שלי: AMD');
+    expect(res.body.text).toContain('השאלה שלי:\nwhat do you think about my portfolio?');
+    expect(res.body.text).toMatch(/^תאריך: \d{1,2} ב\S+ \d{4} \(שעון ניו יורק\)/);
   });
 
   it('rejects an empty or oversized message', async () => {

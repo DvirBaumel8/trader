@@ -1,14 +1,15 @@
 /**
  * The text the owner pastes into his Gemini conversation when Trader cannot
  * answer by itself. Minimal by design — prompt content is a later session
- * (docs/superpowers/specs/2026-10-28-trader-rebuild-design.md).
+ * (docs/superpowers/specs/2026-10-28-trader-rebuild-design.md). The owner
+ * reads and writes Hebrew, so the prompt is Hebrew and asks for a Hebrew answer.
  */
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 
-/** 2026-10-28 → Oct 28, 2026 */
+/** 2026-10-28 → 28 באוקטובר 2026 */
 function formatDate(ymd: string): string {
   const [y, m, d] = ymd.split('-').map(Number);
-  return `${MONTHS[m - 1]} ${d}, ${y}`;
+  return `${d} ב${MONTHS[m - 1]} ${y}`;
 }
 
 export function buildPrompt(input: {
@@ -18,15 +19,17 @@ export function buildPrompt(input: {
   holdings: string[];
   watchlist: string[];
 }): string {
-  const holdings = input.holdings.length ? input.holdings.join(', ') : 'none';
-  const watchlist = input.watchlist.length ? input.watchlist.join(', ') : 'none';
+  const holdings = input.holdings.length ? input.holdings.join(', ') : 'אין';
+  const watchlist = input.watchlist.length ? input.watchlist.join(', ') : 'אין';
   return [
-    `Date: ${formatDate(input.date)} (New York time)`,
+    `תאריך: ${formatDate(input.date)} (שעון ניו יורק)`,
     '',
-    `My holdings: ${holdings}`,
-    `My watchlist: ${watchlist}`,
+    `ההחזקות שלי: ${holdings}`,
+    `רשימת המעקב שלי: ${watchlist}`,
     '',
-    'My question:',
+    'השאלה שלי:',
     input.message,
+    '',
+    'נא לענות בעברית.',
   ].join('\n');
 }

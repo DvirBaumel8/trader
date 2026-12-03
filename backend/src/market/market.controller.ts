@@ -18,7 +18,7 @@ export class MarketController {
       ),
     ];
     if (symbols.length < 1 || symbols.length > MAX_SYMBOLS) {
-      throw new BadRequestException(`symbols must list 1 to ${MAX_SYMBOLS} tickers`);
+      throw new BadRequestException(`יש לציין בין 1 ל-${MAX_SYMBOLS} טיקרים`);
     }
     return this.moves.moves(symbols);
   }

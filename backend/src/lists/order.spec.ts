@@ -17,7 +17,7 @@ describe('reorderSymbols', () => {
 
   it('rejects a symbol that is not in the list', () => {
     expect(() => reorderSymbols(['A', 'B'], ['A', 'zz'])).toThrow(
-      new BadRequestException('Unknown symbol in order: ZZ'),
+      new BadRequestException('טיקר לא מוכר בסדר: ZZ'),
     );
   });
 });

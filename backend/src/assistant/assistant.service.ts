@@ -14,8 +14,23 @@ export type AssistantReply =
   | { kind: 'error'; message: string };
 
 export const ROUTER_TIMEOUT_MS = 5000;
-export const FALLBACK_NOTE = "Couldn't read that automatically — here's a prompt instead.";
-export const RATE_LIMIT_MESSAGE = "Gemini's free limit is reached — try again in a minute.";
+export const FALLBACK_NOTE = 'לא הצלחתי להבין את זה אוטומטית — הנה פרומפט במקום.';
+export const RATE_LIMIT_MESSAGE = 'המכסה החינמית של Gemini נגמרה — אפשר לנסות שוב בעוד דקה.';
+
+/** Labels of the reply lines; each line reads "label: SYM, SYM". */
+const L = {
+  added: 'נוספו',
+  alreadyHeld: 'כבר בהחזקות',
+  notFound: 'לא נמצאו',
+  soldMoved: 'נמכרו והועברו לרשימת המעקב',
+  soldFull: 'נמכרו (רשימת המעקב מלאה, לא נוספו)',
+  notHeld: 'לא בהחזקות',
+  watching: 'במעקב',
+  alreadyWatching: 'כבר במעקב',
+  watchlistFull: 'רשימת המעקב מלאה, לא נוספו',
+  stopped: 'הוסרו מהמעקב',
+  notOnWatchlist: 'לא ברשימת המעקב',
+};
 
 type Groups = [label: string, symbols: string[]][];
 
@@ -55,7 +70,7 @@ export class AssistantService {
       // Anything unexpected (e.g. a DB error) may have struck after part of
       // the batch was written; say so instead of a bare 500.
       this.logger.error(`assistant execute failed: ${(err as Error).message}`, (err as Error).stack);
-      return { kind: 'error', message: 'Something went wrong partway through — check Holdings and Watchlist before resending.' };
+      return { kind: 'error', message: 'משהו השתבש באמצע — כדאי לבדוק את ההחזקות ואת רשימת המעקב לפני שליחה חוזרת.' };
     }
   }
 
@@ -70,7 +85,7 @@ export class AssistantService {
           if (await this.holdings.has(s)) already.push(s);
           else added.push((await this.holdings.add(s)).symbol);
         }
-        return summary([['Added', added], ['Already held', already], ["Couldn't find", [...unknown, ...rejected]]]);
+        return summary([[L.added, added], [L.alreadyHeld, already], [L.notFound, [...unknown, ...rejected]]]);
       }
       case 'sell': {
         const moved: string[] = [];
@@ -86,7 +101,7 @@ export class AssistantService {
             else throw err;
           }
         }
-        return summary([['Sold and moved to watchlist', moved], ['Sold (watchlist full, not added)', full], ['Not held', notHeld], ["Couldn't find", rejected]]);
+        return summary([[L.soldMoved, moved], [L.soldFull, full], [L.notHeld, notHeld], [L.notFound, rejected]]);
       }
       case 'watch': {
         const watching: string[] = [];
@@ -103,13 +118,13 @@ export class AssistantService {
             else throw err;
           }
         }
-        return summary([['Watching', watching], ['Already watching', already], ['Watchlist full, not added', full], ["Couldn't find", [...unknown, ...rejected]]]);
+        return summary([[L.watching, watching], [L.alreadyWatching, already], [L.watchlistFull, full], [L.notFound, [...unknown, ...rejected]]]);
       }
       case 'unwatch': {
         const stopped: string[] = [];
         const notOn: string[] = [];
         for (const s of symbols) ((await this.watchlist.remove(s)) ? stopped : notOn).push(s);
-        return summary([['Stopped watching', stopped], ['Not on watchlist', notOn], ["Couldn't find", rejected]]);
+        return summary([[L.stopped, stopped], [L.notOnWatchlist, notOn], [L.notFound, rejected]]);
       }
     }
   }

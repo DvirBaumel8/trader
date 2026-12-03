@@ -143,7 +143,7 @@ describe('FundamentalsService', () => {
     const { service, behaviour } = setup();
     behaviour.yahoo = 'fail';
     await expect(service.get('NVDA', D1)).rejects.toThrow(ServiceUnavailableException);
-    await expect(service.get('NVDA', D1)).rejects.toThrow("Couldn't load the numbers right now.");
+    await expect(service.get('NVDA', D1)).rejects.toThrow('לא הצלחנו לטעון את המספרים כרגע.');
   });
 
   it('caches the actuals when Alpha Vantage fails, and retries estimates after an hour', async () => {
@@ -169,7 +169,7 @@ describe('FundamentalsService', () => {
     const { service, calls, behaviour } = setup();
     behaviour.yahoo = 'etf';
     await expect(service.get('QQQ', D1)).rejects.toThrow(NotFoundException);
-    await expect(service.get('QQQ', D1)).rejects.toThrow('QQQ is not a company');
+    await expect(service.get('QQQ', D1)).rejects.toThrow('הטיקר QQQ אינו חברה');
     expect(calls.yahoo).toBe(1);
     expect(calls.av).toBe(0);
     await expect(service.get('QQQ', D2)).rejects.toThrow(NotFoundException);

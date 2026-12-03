@@ -106,7 +106,7 @@ describe('Fundamentals (e2e)', () => {
 
   it('404s a ticker that is not a company, and asks Yahoo once', async () => {
     const res = await http(app, token).get('/knowledge/QQQ/fundamentals').expect(404);
-    expect(res.body.message).toBe('QQQ is not a company');
+    expect(res.body.message).toBe('הטיקר QQQ אינו חברה');
     await http(app, token).get('/knowledge/QQQ/fundamentals').expect(404);
     expect(STUB_FUNDAMENTALS_CALLS.QQQ).toBe(1);
   });
@@ -114,7 +114,7 @@ describe('Fundamentals (e2e)', () => {
   it('503s when Yahoo fails with nothing cached', async () => {
     STUB_FUNDAMENTALS.NVDA = 'fail';
     const res = await http(app, token).get('/knowledge/NVDA/fundamentals').expect(503);
-    expect(res.body.message).toBe("Couldn't load the numbers right now.");
+    expect(res.body.message).toBe('לא הצלחנו לטעון את המספרים כרגע.');
   });
 
   it('serves the cached table when Yahoo fails on a later day', async () => {

@@ -66,7 +66,7 @@ export class EarningsService {
     );
     const failures = await this.refresh(stale, now);
     if (stale.length > 0 && failures === stale.length && !instruments.some((i) => i.nextEarningsAt)) {
-      throw new ServiceUnavailableException('Earnings dates are unavailable right now.');
+      throw new ServiceUnavailableException('תאריכי הדוחות לא זמינים כרגע.');
     }
 
     const dayByDate = new Map(days.map((d) => [d.date, d]));

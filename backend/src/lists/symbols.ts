@@ -10,7 +10,7 @@ export function normalizeSymbols(raw: string[]): string[] {
     const s = r.trim().replace(/\$/g, '').toUpperCase();
     if (s) seen.add(s);
   }
-  if (seen.size === 0) throw new BadRequestException('No valid symbols');
+  if (seen.size === 0) throw new BadRequestException('אין טיקרים תקינים');
   return [...seen];
 }
 

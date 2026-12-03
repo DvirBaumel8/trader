@@ -28,7 +28,7 @@ export class JwtAuthGuard implements CanActivate {
     const req = context.switchToHttp().getRequest();
     const header = req.headers.authorization as string | undefined;
     const token = header?.startsWith('Bearer ') ? header.slice(7) : null;
-    if (!token) throw new UnauthorizedException('Missing token');
+    if (!token) throw new UnauthorizedException('חסר טוקן');
 
     if (token.startsWith(API_KEY_PREFIX)) {
       // The middleware has already resolved the key; here we only decide
@@ -37,8 +37,8 @@ export class JwtAuthGuard implements CanActivate {
         context.getHandler(),
         context.getClass(),
       ]);
-      if (!allowed) throw new UnauthorizedException('API key not allowed here');
-      if (!currentUserId()) throw new UnauthorizedException('Invalid API key');
+      if (!allowed) throw new UnauthorizedException('מפתח ה-API אינו מורשה כאן');
+      if (!currentUserId()) throw new UnauthorizedException('מפתח API לא תקין');
       return true;
     }
 
@@ -46,7 +46,7 @@ export class JwtAuthGuard implements CanActivate {
       await this.jwt.verifyAsync(token);
       return true;
     } catch {
-      throw new UnauthorizedException('Invalid or expired token');
+      throw new UnauthorizedException('הטוקן לא תקין או שפג תוקפו');
     }
   }
 }

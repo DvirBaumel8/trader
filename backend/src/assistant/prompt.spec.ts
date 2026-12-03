@@ -6,32 +6,34 @@ describe('buildPrompt', () => {
   it('carries the date, holdings (symbols only), watchlist and the message verbatim', () => {
     expect(
       buildPrompt({
-        message: 'What do you think about my semis exposure?',
+        message: 'מה דעתך על החשיפה שלי לשבבים?',
         date: '2026-10-28',
         holdings: ['AMZN', 'AVGO', 'TSLA'],
         watchlist: ['AMD', 'NVDA'],
       }),
     ).toBe(
       [
-        'Date: Oct 28, 2026 (New York time)',
+        'תאריך: 28 באוקטובר 2026 (שעון ניו יורק)',
         '',
-        'My holdings: AMZN, AVGO, TSLA',
-        'My watchlist: AMD, NVDA',
+        'ההחזקות שלי: AMZN, AVGO, TSLA',
+        'רשימת המעקב שלי: AMD, NVDA',
         '',
-        'My question:',
-        'What do you think about my semis exposure?',
+        'השאלה שלי:',
+        'מה דעתך על החשיפה שלי לשבבים?',
+        '',
+        'נא לענות בעברית.',
       ].join('\n'),
     );
   });
 
-  it('says none for empty lists', () => {
+  it('says there are none for empty lists', () => {
     const text = buildPrompt({ message: 'hi', date: '2026-10-28', holdings: [], watchlist: [] });
-    expect(text).toContain('My holdings: none');
-    expect(text).toContain('My watchlist: none');
+    expect(text).toContain('ההחזקות שלי: אין');
+    expect(text).toContain('רשימת המעקב שלי: אין');
   });
 
   it('formats the date as given (the New York day, not UTC)', () => {
     const text = buildPrompt({ message: 'hi', date: etDate(new Date('2026-10-29T00:30:00Z')), holdings: [], watchlist: [] });
-    expect(text.split('\n')[0]).toBe('Date: Oct 28, 2026 (New York time)');
+    expect(text.split('\n')[0]).toBe('תאריך: 28 באוקטובר 2026 (שעון ניו יורק)');
   });
 });

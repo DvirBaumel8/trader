@@ -95,7 +95,7 @@ describe('Watchlist (e2e)', () => {
   it('rejects an unknown symbol in the order with 400, and a bad body', async () => {
     await http(app, token).post('/watchlist').send({ symbols: ['LMND'] }).expect(201);
     const res = await http(app, token).put('/watchlist/order').send({ symbols: ['LMND', 'NVDA'] }).expect(400);
-    expect(res.body.message).toBe('Unknown symbol in order: NVDA');
+    expect(res.body.message).toBe('טיקר לא מוכר בסדר: NVDA');
     await http(app, token).put('/watchlist/order').send({ symbols: [] }).expect(400);
     await http(app, token).put('/watchlist/order').send({ symbols: [1] }).expect(400);
   });

@@ -66,7 +66,7 @@ export class WatchlistService {
     const count = await this.items.count({ where: { userId: user.id } });
     if (count >= WATCHLIST_LIMIT) {
       throw new BadRequestException(
-        `The watchlist holds ${WATCHLIST_LIMIT} tickers at most. Remove one before adding another.`,
+        `ברשימת המעקב יש מקום ל-${WATCHLIST_LIMIT} טיקרים לכל היותר. צריך להסיר אחד לפני שמוסיפים עוד.`,
       );
     }
     const mine = await this.items.find({ where: { userId: user.id } });

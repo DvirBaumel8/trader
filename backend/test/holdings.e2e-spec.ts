@@ -65,7 +65,7 @@ describe('Holdings (e2e)', () => {
     await http(app, token).post('/holdings').send({ symbols: Array.from({ length: 51 }, (_, i) => `T${i}`) }).expect(400);
     await http(app, token).post('/holdings').send({ symbol: 'LMND' }).expect(400);
     const blank = await http(app, token).post('/holdings').send({ symbols: [' ', '$'] }).expect(400);
-    expect(blank.body.message).toContain('No valid symbols');
+    expect(blank.body.message).toContain('אין טיקרים תקינים');
   });
 
   it('no longer takes a direction per symbol', async () => {
@@ -102,7 +102,7 @@ describe('Holdings (e2e)', () => {
   it('rejects an unknown symbol in the order with 400, and a bad body', async () => {
     await http(app, token).post('/holdings').send({ symbols: ['LMND'] }).expect(201);
     const res = await http(app, token).put('/holdings/order').send({ symbols: ['LMND', 'NVDA'] }).expect(400);
-    expect(res.body.message).toBe('Unknown symbol in order: NVDA');
+    expect(res.body.message).toBe('טיקר לא מוכר בסדר: NVDA');
     await http(app, token).put('/holdings/order').send({ symbols: [] }).expect(400);
     await http(app, token).put('/holdings/order').send({ symbols: [1] }).expect(400);
   });

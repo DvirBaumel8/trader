@@ -26,7 +26,7 @@ export class WatchlistController {
   @Delete(':symbol')
   async remove(@Param('symbol') symbol: string) {
     if (!(await this.watchlist.remove(symbol))) {
-      throw new NotFoundException(`${symbol.toUpperCase()} isn't on your watchlist`);
+      throw new NotFoundException(`${symbol.toUpperCase()} לא ברשימת המעקב`);
     }
     return { ok: true };
   }

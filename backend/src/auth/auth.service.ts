@@ -49,19 +49,19 @@ export class AuthService {
     const stored = process.env.APP_PASSWORD_HASH;
     if (stored) {
       if (!(await compare(password, stored))) {
-        throw new UnauthorizedException('Wrong password');
+        throw new UnauthorizedException('סיסמה שגויה');
       }
     } else if (process.env.NODE_ENV === 'production') {
       // Fail closed: a production deploy missing its hash must not fall
       // through to the well-known dev passwords below.
-      throw new UnauthorizedException('App password is not configured');
+      throw new UnauthorizedException('סיסמת האפליקציה לא הוגדרה');
     } else if (
       password !== 'aaaa' &&
       password !== 'trader' &&
       password !== 'password'
     ) {
       throw new UnauthorizedException(
-        'Wrong password (accepted dev passwords: aaaa or trader)',
+        'סיסמה שגויה (סיסמאות הפיתוח המותרות: aaaa או trader)',
       );
     }
     const owner = await this.users.ensureDefaultUser();
@@ -75,10 +75,10 @@ export class AuthService {
   ): Promise<Session> {
     const normalised = email.trim().toLowerCase();
     if (password.length < 8) {
-      throw new BadRequestException('Password must be at least 8 characters');
+      throw new BadRequestException('הסיסמה חייבת להכיל לפחות 8 תווים');
     }
     const existing = await this.findByEmail(normalised);
-    if (existing) throw new ConflictException('That email is already registered');
+    if (existing) throw new ConflictException('האימייל הזה כבר רשום');
 
     const user = await this.repo.save(
       this.repo.create({
@@ -95,7 +95,7 @@ export class AuthService {
     // One message for "no such account" and "wrong password" alike: telling
     // them apart tells an attacker which emails are registered.
     if (!user?.passwordHash || !(await compare(password, user.passwordHash))) {
-      throw new UnauthorizedException('Wrong email or password');
+      throw new UnauthorizedException('אימייל או סיסמה שגויים');
     }
     return this.sessionFor(user);
   }
@@ -111,7 +111,7 @@ export class AuthService {
    */
   async signInWithGoogle(idToken: string): Promise<Session> {
     const identity = await this.google.verify(idToken);
-    if (!identity) throw new UnauthorizedException('Google sign-in failed');
+    if (!identity) throw new UnauthorizedException('ההתחברות עם Google נכשלה');
 
     let user = await this.repo.findOne({
       where: { googleId: identity.googleId },

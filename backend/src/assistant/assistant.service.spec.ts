@@ -19,7 +19,7 @@ describe('AssistantService', () => {
     );
     expect(await service.handle('Bought: LMND NVDA ZZZZ Lemonade')).toEqual({
       kind: 'done',
-      message: 'Added: LMND\nAlready held: NVDA\nCouldn\'t find: ZZZZ, LEMONADE',
+      message: 'נוספו: LMND\nכבר בהחזקות: NVDA\nלא נמצאו: ZZZZ, LEMONADE',
     });
     expect(holdings.add).toHaveBeenCalledTimes(1);
   });
@@ -29,9 +29,9 @@ describe('AssistantService', () => {
       { generateJson: async () => ({ action: 'buy', symbols: ['NVDA'] }) },
       { holdings: { add: vi.fn(async () => { throw new Error('db down'); }) } },
     );
-    expect(await service.handle('bought NVDA')).toEqual({
+    expect(await service.handle('קניתי NVDA')).toEqual({
       kind: 'error',
-      message: 'Something went wrong partway through — check Holdings and Watchlist before resending.',
+      message: 'משהו השתבש באמצע — כדאי לבדוק את ההחזקות ואת רשימת המעקב לפני שליחה חוזרת.',
     });
   });
 
@@ -40,9 +40,9 @@ describe('AssistantService', () => {
       { generateJson: async () => ({ action: 'sell', symbols: ['LMND', 'TSLA'] }) },
       { holdings: { remove: vi.fn(async (s: string) => s === 'LMND') } },
     );
-    expect(await service.handle('sold LMND and TSLA')).toEqual({
+    expect(await service.handle('מכרתי את LMND ואת TSLA')).toEqual({
       kind: 'done',
-      message: 'Sold and moved to watchlist: LMND\nNot held: TSLA',
+      message: 'נמכרו והועברו לרשימת המעקב: LMND\nלא בהחזקות: TSLA',
     });
     expect(watchlist.add).toHaveBeenCalledWith('LMND');
     expect(watchlist.add).not.toHaveBeenCalledWith('TSLA');
@@ -53,7 +53,7 @@ describe('AssistantService', () => {
       { generateJson: async () => ({ action: 'sell', symbols: ['LMND'] }) },
       { watchlist: { add: vi.fn(async () => { throw new BadRequestException('full'); }) } },
     );
-    expect(await service.handle('sold LMND')).toEqual({ kind: 'done', message: 'Sold (watchlist full, not added): LMND' });
+    expect(await service.handle('sold LMND')).toEqual({ kind: 'done', message: 'נמכרו (רשימת המעקב מלאה, לא נוספו): LMND' });
   });
 
   it('watch: added, already, full and unknown in one batch', async () => {
@@ -64,9 +64,9 @@ describe('AssistantService', () => {
       return { added: true, symbol: s };
     });
     const { service } = make({ generateJson: async () => ({ action: 'watch', symbols: ['NVDA', 'AMD', 'SMCI', 'ZZZZ'] }) }, { watchlist: { add } });
-    expect(await service.handle('watch NVDA AMD SMCI ZZZZ')).toEqual({
+    expect(await service.handle('תעקוב אחרי NVDA AMD SMCI ZZZZ')).toEqual({
       kind: 'done',
-      message: "Watching: NVDA\nAlready watching: AMD\nWatchlist full, not added: SMCI\nCouldn't find: ZZZZ",
+      message: "במעקב: NVDA\nכבר במעקב: AMD\nרשימת המעקב מלאה, לא נוספו: SMCI\nלא נמצאו: ZZZZ",
     });
   });
 
@@ -75,7 +75,7 @@ describe('AssistantService', () => {
       { generateJson: async () => ({ action: 'unwatch', symbols: ['NVDA', 'AMD'] }) },
       { watchlist: { remove: vi.fn(async (s: string) => s === 'NVDA') } },
     );
-    expect(await service.handle('unwatch NVDA, AMD')).toEqual({ kind: 'done', message: 'Stopped watching: NVDA\nNot on watchlist: AMD' });
+    expect(await service.handle('תוריד מהרשימה NVDA, AMD')).toEqual({ kind: 'done', message: 'הוסרו מהמעקב: NVDA\nלא ברשימת המעקב: AMD' });
   });
 
   it('none → prompt without a note', async () => {
@@ -93,13 +93,13 @@ describe('AssistantService', () => {
     const reply = await service.handle('what about semis', new Date('2026-10-29T00:30:00Z'));
     expect(reply).toMatchObject({ kind: 'prompt' });
     const text = (reply as { text: string }).text;
-    expect(text).toContain('Date: Oct 28, 2026 (New York time)');
-    expect(text).toContain('My holdings: AMZN, TSLA');
+    expect(text).toContain('תאריך: 28 באוקטובר 2026 (שעון ניו יורק)');
+    expect(text).toContain('ההחזקות שלי: AMZN, TSLA');
   });
 
   it('a question never acts even if the model says buy', async () => {
     const { service, holdings } = make({ generateJson: async () => ({ action: 'buy', symbols: ['NVDA'] }) });
-    expect((await service.handle('should I buy NVDA?')).kind).toBe('prompt');
+    expect((await service.handle('כדאי לי לקנות NVDA?')).kind).toBe('prompt');
     expect(holdings.add).not.toHaveBeenCalled();
   });
 

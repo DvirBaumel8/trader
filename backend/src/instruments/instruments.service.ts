@@ -21,7 +21,7 @@ export class InstrumentsService {
     // A provider failure is treated like an unknown ticker: we cannot confirm it.
     const info = await this.yahoo.lookup(symbol).catch(() => null);
     if (!info) {
-      throw new NotFoundException(`Unknown ticker "${symbol}"`);
+      throw new NotFoundException(`טיקר לא מוכר: "${symbol}"`);
     }
     return this.repo.save(
       this.repo.create({ symbol, name: info.name, type: 'STOCK' }),

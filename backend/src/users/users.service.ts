@@ -39,7 +39,7 @@ export class UsersService {
       if (found) return found;
       // A signed token for a user who no longer exists. Falling back to the
       // owner here would hand his holdings and watchlist to whoever holds that token.
-      throw new UnauthorizedException('Account no longer exists');
+      throw new UnauthorizedException('החשבון כבר לא קיים');
     }
     /**
      * No identity on the request: fall back to the single owner. This is

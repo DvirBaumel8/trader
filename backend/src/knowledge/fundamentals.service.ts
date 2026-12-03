@@ -46,7 +46,7 @@ export class FundamentalsService {
   }
 
   private notCompany(symbol: string) {
-    return new NotFoundException(`${symbol} is not a company`);
+    return new NotFoundException(`הטיקר ${symbol} אינו חברה`);
   }
 
   private fresh(row: FundamentalsCache, now: Date): boolean {
@@ -74,7 +74,7 @@ export class FundamentalsService {
       if (raw) return this.store(symbol, raw, previous, now);
     }
     if (previous) return previous;
-    throw new ServiceUnavailableException("Couldn't load the numbers right now.");
+    throw new ServiceUnavailableException('לא הצלחנו לטעון את המספרים כרגע.');
   }
 
   private async store(

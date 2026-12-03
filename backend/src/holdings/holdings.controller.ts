@@ -26,7 +26,7 @@ export class HoldingsController {
   @Delete(':symbol')
   async remove(@Param('symbol') symbol: string) {
     if (!(await this.holdings.remove(symbol))) {
-      throw new NotFoundException(`You don't hold ${symbol.toUpperCase()}`);
+      throw new NotFoundException(`${symbol.toUpperCase()} לא בהחזקות שלך`);
     }
     return { ok: true };
   }
