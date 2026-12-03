@@ -139,7 +139,7 @@ it('opens a sheet with question, text and sources, switches via neighbours, and 
   renderIt();
   await userEvent.click(await screen.findByRole('button', { name: 'CEO' }));
   const sheet = screen.getByTestId('kg-sheet');
-  expect(within(sheet).getByText('שאלה: Who is the CEO?')).toBeInTheDocument();
+  expect(within(sheet).getByText('Who is the CEO?')).toBeInTheDocument();
   expect(within(sheet).getByText('The chief.')).toBeInTheDocument();
   const link = within(sheet).getByRole('link', { name: 'Annual report' });
   expect(link).toHaveAttribute('href', 'https://example.com/ar');

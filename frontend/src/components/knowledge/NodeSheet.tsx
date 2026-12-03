@@ -39,7 +39,7 @@ export function NodeSheet({
       style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
     >
       <div className="flex items-start gap-2">
-        <h2 className="flex-1 text-base font-semibold">{node.title}</h2>
+        <h2 dir="auto" className="flex-1 text-base font-semibold">{node.title}</h2>
         <button
           type="button"
           aria-label="סגור"
@@ -49,10 +49,18 @@ export function NodeSheet({
           ×
         </button>
       </div>
-      {node.question && <p className="text-sm text-muted">שאלה: {node.question}</p>}
-      {node.asOf && <p className="text-xs text-muted">נכון ל-{node.asOf}</p>}
+      {node.question && (
+        <p className="text-sm text-muted">
+          שאלה: <bdi>{node.question}</bdi>
+        </p>
+      )}
+      {node.asOf && (
+        <p className="text-xs text-muted">
+          נכון ל-<bdi>{node.asOf}</bdi>
+        </p>
+      )}
       {node.type === 'fundamentals' && <FundamentalsTable symbol={symbol} />}
-      {node.text && <p className="whitespace-pre-line text-sm">{node.text}</p>}
+      {node.text && <p dir="auto" className="whitespace-pre-line text-sm">{node.text}</p>}
       {node.sources && node.sources.length > 0 && (
         <ul className="space-y-1 text-sm">
           {node.sources.map((s) => (

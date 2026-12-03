@@ -31,7 +31,7 @@ export function Knowledge() {
       {isError && <p className="text-sm text-down">לא הצלחתי לטעון את הידע כרגע.</p>}
       {data && data.length === 0 && (
         <p className="text-sm text-muted">
-          עדיין אין ידע — בקש מ-Claude להתחיל אחד, למשל “start NVIDIA”.
+          עדיין אין ידע — בקש מ-Claude להתחיל אחד, למשל &quot;start NVIDIA&quot;.
         </p>
       )}
       {data && data.length > 0 && rows.length === 0 && (

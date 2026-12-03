@@ -119,7 +119,7 @@ it('shows a manual-copy message when the clipboard rejects', async () => {
 it('uses the accurate placeholder', () => {
   renderIt();
   expect(
-    screen.getByPlaceholderText('דבר עם Trader — “קניתי LMND”, “מכרתי TSLA”, “תעקוב אחרי NVDA”, או שאל כל דבר'),
+    screen.getByPlaceholderText('דבר עם Trader — "קניתי LMND", "תעקוב אחרי NVDA" או שאל כל דבר'),
   ).toBeInTheDocument();
 });
 

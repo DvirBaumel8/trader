@@ -77,7 +77,6 @@ export function Watchlist() {
       <div className="flex gap-2">
         <input
           className={inputClasses('md', 'uppercase placeholder:normal-case')}
-          dir="auto"
           placeholder="טיקרים — למשל GSIT, LMND NVDA"
           value={symbol}
           autoCapitalize="characters"
@@ -94,7 +93,7 @@ export function Watchlist() {
       {isLoading && <p className="text-sm text-muted">טוען…</p>}
       {isError && <p className="text-sm text-down">לא הצלחתי לטעון את רשימת המעקב שלך.</p>}
       {data && data.length === 0 && (
-        <p className="text-sm text-muted">אין עדיין מניות במעקב. כתוב בצ׳אט “תעקוב אחרי NVDA” או הוסף למעלה.</p>
+        <p className="text-sm text-muted">אין עדיין מניות במעקב. כתוב בצ׳אט &quot;תעקוב אחרי NVDA&quot; או הוסף למעלה.</p>
       )}
 
       {showAtr && !editing && data && data.length > 0 && <MovesHeader moves={moves.data} sort={activeSort} onSort={(k) => setSort(nextSort(sort, k))} />}

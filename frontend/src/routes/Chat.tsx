@@ -85,8 +85,7 @@ export function Chat() {
           ref={inputRef}
           rows={2}
           className={inputClasses('md', 'resize-none')}
-          dir="auto"
-          placeholder="דבר עם Trader — “קניתי LMND”, “מכרתי TSLA”, “תעקוב אחרי NVDA”, או שאל כל דבר"
+          placeholder={'דבר עם Trader — "קניתי LMND", "תעקוב אחרי NVDA" או שאל כל דבר'}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKeyDown}

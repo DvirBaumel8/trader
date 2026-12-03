@@ -220,7 +220,7 @@ export function Login() {
         )}
         {mode === 'APP_PASSWORD' ? (
           <button type="button" onClick={() => setMode('SIGN_IN')} className="underline underline-offset-4">
-            התחבר עם אימייל במקום
+            כניסה עם אימייל במקום
           </button>
         ) : (
           <button type="button" onClick={() => setMode('APP_PASSWORD')} className="underline underline-offset-4">
