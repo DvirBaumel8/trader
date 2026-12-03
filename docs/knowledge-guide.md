@@ -26,6 +26,7 @@ Each ticker can have one private knowledge graph: short notes (nodes) joined by 
 | Key risks (`risks`) | The 2 to 3 things that could break the story. |
 | Competitors (`competitors`) | The main rivals grouped by kind (direct peers and substitutes), and where the company wins or loses against each. |
 | Moat (`moat`) | What protects the business and whether it lasts. Open with a rating (strong, medium, weak or none) marked as yours, and whether it is widening, holding or narrowing. Then where it comes from (switching costs, network effects, cost or scale, patents and know-how, regulation, brand) with numbers, what is only temporary (such as a shortage), the weakest point, and the one thing to watch. If there is no real moat, say so plainly. `asOf` names the date. |
+| Indexes and ETFs (`indexes`) | Where the stock trades (only Nasdaq-listed shares can be in the Nasdaq-100) and which major indexes it is in: S&P 500, Nasdaq-100, Dow Jones, S&P MidCap 400, Russell 1000 or 2000. Name the big funds that track each (SPY/VOO/IVV, QQQ, DIA, IWM) and the sector ETFs that hold it in size, and when it joined. Say plainly which big index it is not in and why (profit rule, exchange, size), and any addition or removal already announced. Give a weight only from the fund's own holdings page. `asOf` names the date. |
 
 **Every other kind** gets `summary` and `bottom-line` (why this matters to the owner), plus:
 
@@ -57,7 +58,7 @@ After a company reports, offer to refresh `last-call` and anything else dated, a
 
 ## Growing it
 
-- Write graphs in Hebrew (the app is Hebrew-only). Keep company and product names, tickers, quarter labels and technical terms in English letters; standard node titles: נתונים פיננסיים, הנהלה, איך הם מרוויחים, לאן הולך הדולר הבא, שיחת הרווחים האחרונה, סיכונים עיקריים, מתחרים, חפיר (Moat).
+- Write graphs in Hebrew (the app is Hebrew-only). Keep company and product names, tickers, quarter labels and technical terms in English letters; standard node titles: נתונים פיננסיים, הנהלה, איך הם מרוויחים, לאן הולך הדולר הבא, שיחת הרווחים האחרונה, סיכונים עיקריים, מתחרים, חפיר (Moat), מדדים וקרנות סל.
 - Add only what the owner asked for. One short paragraph per node, about 80 words, unless asked for more.
 - Attach the new node to the node under discussion. If that is unclear, attach it to `summary`.
 - Keep edge labels short ("CEO", "segment", "risk").
