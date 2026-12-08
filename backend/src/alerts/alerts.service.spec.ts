@@ -14,10 +14,22 @@ const crossing = [...flat(30), 110];
 class FakeRepo {
   rows = new Map<string, { sessionDate: string; sentAt: Date; status: string; detail: string | null }>();
   async query(_sql: string, params: unknown[]) {
+    if (_sql.trimStart().startsWith('UPDATE')) return this.takeover(_sql, params);
     const [sessionDate, sentAt] = params as [string, Date];
     if (this.rows.has(sessionDate)) return [];
     this.rows.set(sessionDate, { sessionDate, sentAt, status: 'failed', detail: 'sending' });
     return [{ sessionDate }];
+  }
+  async takeover(sql: string, params: unknown[]) {
+    void sql;
+    const [d, now] = params as [string, Date];
+    const r = this.rows.get(d);
+    if (!r || r.status !== 'failed') return [];
+    const detail = r.detail ?? '';
+    const stale = detail === 'sending' && r.sentAt.getTime() < now.getTime() - 10 * 60_000;
+    if (!((detail !== 'sending' && !detail.startsWith('partial')) || stale)) return [];
+    Object.assign(r, { sentAt: now, status: 'failed', detail: 'sending' });
+    return [{ sessionDate: d }];
   }
   async update(where: { sessionDate: string }, patch: { status: string; detail: string | null }) {
     Object.assign(this.rows.get(where.sessionDate)!, patch);
@@ -143,5 +155,58 @@ describe('AlertsService.run', () => {
     expect((await svc.run(MON_1030)).result).toBe('failed');
     expect(sent).toHaveLength(0);
     expect(repo.rows.get(SESSION)?.detail).toBe('callmebot not configured');
+  });
+
+  it('retries a failed row where nothing was delivered', async () => {
+    const { svc, repo, sent } = make({ sendFails: 2 });
+    expect((await svc.run(MON_1030)).result).toBe('failed');
+    expect((await svc.run(MON_1030)).result).toBe('sent');
+    expect(sent).toHaveLength(1);
+    expect(repo.rows.get(SESSION)?.status).toBe('sent');
+  });
+
+  it('never retries a partial send', async () => {
+    const syms = Array.from({ length: 60 }, (_, i) => ({ symbol: `SYM${i}`, name: null }));
+    const data: Record<string, { sessionDate: string; closes: number[] } | null> = {
+      SPY: { sessionDate: SESSION, closes: flat(40) },
+    };
+    for (const s of syms) data[s.symbol] = { sessionDate: SESSION, closes: crossing };
+    const { svc, repo, sent } = make({ lists: [{ id: '1', name: 'Big', symbols: syms }], data });
+    // First part succeeds, then the second fails twice.
+    const client = (svc as unknown as { client: { send: (t: string) => Promise<void> } }).client;
+    const orig = client.send;
+    let calls = 0;
+    client.send = async (t) => {
+      if (++calls > 1) throw new Error('callmebot status 500');
+      return orig(t);
+    };
+    expect((await svc.run(MON_1030)).result).toBe('failed');
+    expect(repo.rows.get(SESSION)?.detail).toMatch(/^partial: sent 1 of \d+/);
+    expect((await svc.run(MON_1030)).result).toBe('already-sent');
+    expect(sent).toHaveLength(1);
+  });
+
+  it('takes over a stale sending row but not a fresh one', async () => {
+    const stale = make();
+    stale.repo.rows.set(SESSION, { sessionDate: SESSION, sentAt: new Date(MON_1030.getTime() - 11 * 60_000), status: 'failed', detail: 'sending' });
+    expect((await stale.svc.run(MON_1030)).result).toBe('sent');
+    const fresh = make();
+    fresh.repo.rows.set(SESSION, { sessionDate: SESSION, sentAt: new Date(MON_1030.getTime() - 2 * 60_000), status: 'failed', detail: 'sending' });
+    expect((await fresh.svc.run(MON_1030)).result).toBe('already-sent');
+    expect(fresh.sent).toHaveLength(0);
+  });
+
+  it('never retries sent or empty rows', async () => {
+    for (const status of ['sent', 'empty']) {
+      const m = make();
+      m.repo.rows.set(SESSION, { sessionDate: SESSION, sentAt: MON_1030, status, detail: null });
+      expect((await m.svc.run(MON_1030)).result).toBe('already-sent');
+    }
+  });
+
+  it('honours summer time (UTC+3)', async () => {
+    const { svc } = make();
+    expect((await svc.run(new Date('2026-07-06T08:30:00Z'))).result).toBe('skipped'); // 11:30
+    expect((await make().svc.run(new Date('2026-07-06T07:30:00Z'))).result).not.toBe('skipped'); // 10:30
   });
 });

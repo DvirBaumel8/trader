@@ -60,13 +60,26 @@ export class AlertsService {
        VALUES ($1, $2, 'failed', 'sending') ON CONFLICT DO NOTHING RETURNING "sessionDate"`,
       [sessionDate, now],
     );
-    if (inserted.length === 0) return { result: 'already-sent', sessionDate };
+    if (inserted.length === 0) {
+      // Take over only a failed row with nothing delivered, or a crashed 'sending' one.
+      const taken: unknown[] = await this.runs.query(
+        `UPDATE sma_alert_runs SET "sentAt" = $2, status = 'failed', detail = 'sending'
+         WHERE "sessionDate" = $1 AND status = 'failed' AND (
+           (COALESCE(detail, '') <> 'sending' AND COALESCE(detail, '') NOT LIKE 'partial%')
+           OR (detail = 'sending' AND "sentAt" < $2::timestamptz - interval '10 minutes')
+         ) RETURNING "sessionDate"`,
+        [sessionDate, now],
+      );
+      if (taken.length === 0) return { result: 'already-sent', sessionDate };
+    }
 
     const finish = async (result: RunResult['result'], detail: string | null): Promise<RunResult> => {
       await this.runs.update({ sessionDate }, { status: result === 'sent' ? 'sent' : result === 'empty' ? 'empty' : 'failed', detail });
       return { result, sessionDate };
     };
 
+    let delivered = 0;
+    let total = 0;
     try {
       if (!process.env.CALLMEBOT_PHONE || !process.env.CALLMEBOT_APIKEY) {
         return await finish('failed', 'callmebot not configured');
@@ -92,16 +105,21 @@ export class AlertsService {
       }));
 
       const name = process.env.ALERT_NAME || 'there';
-      for (const part of buildMessage(name, sessionDate, grouped, failed)) {
+      const parts = buildMessage(name, sessionDate, grouped, failed);
+      total = parts.length;
+      for (const part of parts) {
         try {
           await this.client.send(part);
         } catch {
           await this.client.send(part); // one retry
         }
+        delivered++;
       }
       return await finish('sent', null);
     } catch (e) {
-      const detail = short(e);
+      // Some parts already reached WhatsApp: never retry, or they would be sent twice.
+      const detail =
+        delivered > 0 ? `partial: sent ${delivered} of ${total}: ${short(e)}`.slice(0, 200) : short(e);
       this.log.warn(`morning run failed: ${detail}`);
       return await finish('failed', detail);
     }
