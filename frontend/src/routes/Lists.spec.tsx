@@ -69,7 +69,7 @@ it('renders numbers inside dir=ltr with sign and colour', async () => {
   expect(dist).toHaveClass('text-up');
   expect(within(row).getByText('+1.8%')).toHaveClass('text-up');
   expect(within(row).getByText('120.50').closest('[dir="ltr"]')).not.toBeNull();
-  expect(within(screen.getByTestId('sma-INTC')).getByText('-9.1%')).toHaveClass('text-down');
+  expect(within(screen.getByTestId('sma-INTC')).getByText('−9.1%')).toHaveClass('text-down');
   expect(within(screen.getByTestId('sma-AMD')).getByText('→').parentElement).toHaveClass('text-muted');
 });
 
@@ -173,4 +173,30 @@ it('removes a ticker in edit mode after a second tap', async () => {
   await userEvent.click(screen.getAllByRole('button', { name: 'הסר' })[0]);
   await userEvent.click(screen.getByRole('button', { name: 'אישור הסרה' }));
   await waitFor(() => expect(api).toHaveBeenCalledWith('/lists/a/items/NVDA', { method: 'DELETE' }));
+});
+
+it('falls back to the first list when the saved selection no longer exists', async () => {
+  window.localStorage.setItem('lists.selected', JSON.stringify({ v: 'gone', savedAt: Date.now() }));
+  setup();
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  expect(calls()).toContain('/lists/a/sma?period=50');
+  expect(screen.getByRole('combobox', { name: 'רשימה' })).toHaveValue('a');
+});
+
+it('clears a stale create error when the name form is reopened', async () => {
+  vi.mocked(api).mockImplementation((path: string, opts?: { method?: string }) => {
+    if (opts?.method === 'POST') return Promise.reject(new Error('שם כבר קיים'));
+    if (path.includes('/sma?')) return Promise.resolve(sma(50));
+    return Promise.resolve(LISTS);
+  });
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: 'רשימה חדשה' }));
+  await userEvent.type(screen.getByPlaceholderText('שם הרשימה'), 'x');
+  await userEvent.click(screen.getByRole('button', { name: 'צור' }));
+  expect(await screen.findByText('שם כבר קיים')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'ביטול' }));
+  await userEvent.click(screen.getByRole('button', { name: 'רשימה חדשה' }));
+  expect(screen.queryByText('שם כבר קיים')).toBeNull();
 });

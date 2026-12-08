@@ -4,6 +4,7 @@ import { Button } from '../components/ui/Button';
 import { EditModeToggle } from '../components/ui/EditModeToggle';
 import { inputClasses } from '../components/ui/inputClasses';
 import { ReorderableList } from '../components/ReorderableList';
+import { fmtMove } from '../components/MoveColumns';
 import { TickerLink } from '../components/TickerLink';
 import { useKnowledgeSymbols } from '../api/knowledge';
 import { parseTickers, summarize } from '../lib/tickers';
@@ -24,7 +25,7 @@ import {
   type TickerListRow,
 } from '../api/tickerLists';
 
-const pct = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
+const pct = fmtMove;
 const ARROW = { up: '↗', flat: '→', down: '↘' } as const;
 const SLOPE_TONE = { up: 'text-up', flat: 'text-muted', down: 'text-down' } as const;
 
@@ -142,6 +143,8 @@ export function Lists() {
   const tickers = parseTickers(symbol);
   const canAdd = tickers.length > 0 && !add.isPending;
   const openName = (mode: 'new' | 'rename') => {
+    create.reset();
+    rename.reset();
     setNameMode(mode);
     setNameDraft(mode === 'rename' ? (selected?.name ?? '') : '');
   };
