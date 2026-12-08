@@ -129,9 +129,9 @@ list, matching the watchlist limit.
   (6) send one WhatsApp message; (7) write the run row.
 - Message (Hebrew, one line per ticker, tickers grouped):
   `בוקר טוב <ALERT_NAME> 👋` + `חציות ב-<session date>:` +
-  `TSM ⬆️ חצתה מעל SMA 50 (עולה), SMA 150 (שטוח)` /
-  `META ⬇️ ירדה מתחת ל-SMA 20 (יורד)`: each crossed SMA carries its
-  direction.
+  `TSM ⬆️ חצתה מעל SMA 50 (עולה, +1.2%), SMA 150 (שטוח, +0.4%)` /
+  `META ⬇️ ירדה מתחת ל-SMA 20 (יורד, -0.8%)`: each crossed SMA carries its
+  direction and how far the close is from it in percent.
   No crossings: `בוקר טוב <ALERT_NAME>. אין חציות ב-<date>.`
   `ALERT_NAME` is a Render env var, so no personal name sits in the public
   repo. No list tickers at all: nothing is sent and the run is `empty`. A ticker whose bars
