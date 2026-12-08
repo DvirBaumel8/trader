@@ -14,6 +14,7 @@ import { AssistantModule } from './assistant/assistant.module.js';
 import { EarningsModule } from './earnings/earnings.module.js';
 import { MarketModule } from './market/market.module.js';
 import { KnowledgeModule } from './knowledge/knowledge.module.js';
+import { AlertsModule } from './alerts/alerts.module.js';
 import { buildConnectionOptions } from './database/connection-options.js';
 
 @Module({
@@ -38,6 +39,7 @@ import { buildConnectionOptions } from './database/connection-options.js';
     WatchlistModule,
     HoldingsModule,
     TickerListsModule,
+    AlertsModule,
     AssistantModule,
     EarningsModule,
     MarketModule,
