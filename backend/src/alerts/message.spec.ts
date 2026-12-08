@@ -32,6 +32,8 @@ describe('buildMessage', () => {
       [
         'Good morning Alex 👋 Crossings on Mon 7 Dec:',
         '',
+        '⭐ SMA 150 setup: AAPL (flat, +0.4%)',
+        '',
         'Tech',
         'AAPL ⬆️ crossed above SMA 50 (rising, +1.2%), SMA 150 (flat, +0.4%)',
         'MSFT ⬇️ fell below SMA 20 (falling, -0.8%), SMA 100 (-0.1%)',
@@ -65,7 +67,7 @@ describe('buildMessage', () => {
       expect(p.length).toBeLessThanOrEqual(1000);
       expect(p).toBe(p.trim());
       for (const line of p.split('\n')) {
-        expect(line === '' || /^(Good morning|Big$|SYM\d+ ⬆️ crossed above SMA 50 \(rising, \+1\.2%\), SMA 150 \(flat, \+0\.4%\)$|Could not load: Q$)/.test(line)).toBe(true);
+        expect(line === '' || /^(Good morning|Big$|SYM\d+ ⬆️ crossed above SMA 50 \(rising, \+1\.2%\), SMA 150 \(flat, \+0\.4%\)$|⭐ SMA 150 setup: |Could not load: Q$)/.test(line)).toBe(true);
       }
     }
     for (let i = 0; i < 60; i++) expect(all).toContain(`SYM${i} ⬆️`);
@@ -91,5 +93,26 @@ describe('buildMessage', () => {
     }
     const all = parts.join('\n');
     for (const s of failed) expect(all).toContain(s);
+  });
+
+  it('highlights a cross above SMA 150 when the 150 line is flat or rising, at the top', () => {
+    const lists: ListCrossings[] = [
+      { list: 'AI chips', items: [{ symbol: 'TSM', crosses: [up(150, 'up', 1.2)] }, { symbol: 'MU', crosses: [up(150, 'flat', 0.4)] }] },
+      { list: 'Big tech', items: [{ symbol: 'TSM', crosses: [up(150, 'up', 1.2)] }, { symbol: 'META', crosses: [up(150, 'down', 0.5)] }] },
+    ];
+    const text = buildMessage('Alex', '2026-12-07', lists, []).join('\n');
+    const lines = text.split('\n');
+    expect(lines[1]).toBe('');
+    expect(lines[2]).toBe('⭐ SMA 150 setup: TSM (rising, +1.2%), MU (flat, +0.4%)');
+    expect(lines.filter((l) => l.startsWith('⭐'))).toHaveLength(1); // TSM once, though in two lists
+    expect(text).not.toMatch(/⭐.*META/); // falling 150 is not a setup
+    expect(text).toContain('TSM ⬆️ crossed above SMA 150 (rising, +1.2%)'); // still listed under its list
+  });
+
+  it('does not highlight a fall below SMA 150 or a cross of another SMA', () => {
+    const lists: ListCrossings[] = [
+      { list: 'L', items: [{ symbol: 'A', crosses: [down(150, 'up', -0.3)] }, { symbol: 'B', crosses: [up(50, 'up', 1)] }] },
+    ];
+    expect(buildMessage('Alex', '2026-12-07', lists, []).join('\n')).not.toContain('⭐');
   });
 });

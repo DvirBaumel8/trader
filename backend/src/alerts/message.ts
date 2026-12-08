@@ -63,6 +63,36 @@ function split(lines: string[]): string[] {
     .filter(Boolean);
 }
 
+/** The owner's setup: crossed above SMA 150 while the 150 line is flat or rising. Each ticker once. */
+function highlights(lists: ListCrossings[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const l of lists) {
+    for (const i of l.items) {
+      const c = i.crosses.find((x) => x.period === 150 && x.dir === 'above' && (x.slope === 'up' || x.slope === 'flat'));
+      if (!c || seen.has(i.symbol)) continue;
+      seen.add(i.symbol);
+      out.push(`${i.symbol} (${SLOPE_WORD[c.slope!]}, ${signed(c.distancePct)})`);
+    }
+  }
+  return out;
+}
+
+/** `prefix a, b, c` lines of at most ~900 chars, so split() can keep parts under MAX_PART. */
+function wrap(prefix: string, items: string[]): string[] {
+  const out: string[] = [];
+  let cur: string[] = [];
+  for (const it of items) {
+    if (cur.length && prefix.length + cur.join(', ').length + 2 + it.length > 900) {
+      out.push(prefix + cur.join(', '));
+      cur = [];
+    }
+    cur.push(it);
+  }
+  if (cur.length) out.push(prefix + cur.join(', '));
+  return out;
+}
+
 export function buildMessage(
   name: string,
   sessionDate: string,
@@ -80,20 +110,10 @@ export function buildMessage(
     lines.push(`Good morning ${name}, no crossings on ${date}.`);
   } else {
     lines.push(`Good morning ${name} 👋 Crossings on ${date}:`);
+    const setups = highlights(lists);
+    if (setups.length) lines.push('', ...wrap('⭐ SMA 150 setup: ', setups));
     for (const b of blocks) lines.push('', ...b);
   }
-  if (failed.length) {
-    lines.push('');
-    const prefix = 'Could not load: ';
-    let cur: string[] = [];
-    for (const sym of failed) {
-      if (cur.length && prefix.length + cur.join(', ').length + 2 + sym.length > 900) {
-        lines.push(prefix + cur.join(', '));
-        cur = [];
-      }
-      cur.push(sym);
-    }
-    lines.push(prefix + cur.join(', '));
-  }
+  if (failed.length) lines.push('', ...wrap('Could not load: ', failed));
   return split(lines);
 }

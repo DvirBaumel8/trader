@@ -77,7 +77,9 @@ watchlist columns stay in the database, unread.
 On weekdays around 10:30 Israel time (window 10:15-10:59) the Cloudflare Worker
 in `keepalive/` calls `POST /alerts/sma/run`; the API sends one English
 WhatsApp message through CallMeBot, grouped by list, with the tickers that
-crossed their SMA. It is sent once per US session (`sma_alert_runs`); a failed
+crossed their SMA. A first `⭐ SMA 150 setup` line names each ticker that
+crossed above SMA 150 while the 150 line is flat or rising (the owner's setup).
+It is sent once per US session (`sma_alert_runs`); a failed
 send is retried by the next call in the window. Needs `CRON_TOKEN`,
 `CALLMEBOT_PHONE`, `CALLMEBOT_APIKEY` and `ALERT_NAME` on Render (see
 [deployment](DEPLOYMENT.md)).
