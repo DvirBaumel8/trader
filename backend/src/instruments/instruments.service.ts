@@ -20,11 +20,20 @@ export class InstrumentsService {
 
     // A provider failure is treated like an unknown ticker: we cannot confirm it.
     const info = await this.yahoo.lookup(symbol).catch(() => null);
-    if (!info) {
-      throw new NotFoundException(`טיקר לא מוכר: "${symbol}"`);
+    if (info) {
+      return this.repo.save(this.repo.create({ symbol, name: info.name, type: 'STOCK' }));
     }
-    return this.repo.save(
-      this.repo.create({ symbol, name: info.name, type: 'STOCK' }),
-    );
+    // Not a US ticker: try the Tel Aviv listing (Yahoo's `.TA` suffix), and
+    // store it under that symbol so prices and SMAs use the right market.
+    if (!symbol.includes('.')) {
+      const telAviv = `${symbol}.TA`;
+      const stored = await this.repo.findOne({ where: { symbol: telAviv } });
+      if (stored) return stored;
+      const ta = await this.yahoo.lookup(telAviv).catch(() => null);
+      if (ta) {
+        return this.repo.save(this.repo.create({ symbol: telAviv, name: ta.name, type: 'STOCK' }));
+      }
+    }
+    throw new NotFoundException(`טיקר לא מוכר: "${symbol}"`);
   }
 }

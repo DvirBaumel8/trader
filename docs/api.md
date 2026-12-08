@@ -58,7 +58,7 @@ on the signed-in user.
 | Route | Notes |
 |---|---|
 | `GET /holdings` | `[{ symbol, name }]` in the user's saved order (position, ties by symbol). Holdings are always long; there is no direction. |
-| `POST /holdings` | Bulk add: `{ symbols: string[] }` (1 to 50) -> `{ added, already, notFound }` (arrays of symbols). Symbols are trimmed, upper-cased, `$` stripped and de-duplicated; each is validated against the market-data lookup. An unknown ticker lands in `notFound` rather than failing the batch. |
+| `POST /holdings` | Bulk add: `{ symbols: string[] }` (1 to 50) -> `{ added, already, notFound }` (arrays of symbols). Symbols are trimmed, upper-cased, `$` stripped and de-duplicated; each is validated against the market-data lookup; a bare ticker Yahoo doesn't know is retried as its Tel Aviv listing (`APLP` → `APLP.TA`) and stored under that symbol. An unknown ticker lands in `notFound` rather than failing the batch. |
 | `PUT /holdings/order` | `{ symbols: string[] }` (1 to 500) -> the new list. The listed symbols take the first positions in the order given; the user's other symbols follow in their old order. 400 `Unknown symbol in order: X` for a symbol not held. New holdings are appended last. |
 | `DELETE /holdings/:symbol` | `{ ok: true }`; 404 when not held. |
 
