@@ -55,6 +55,8 @@ export class SmaBarsService {
       const bars = completeBars(await this.yahoo.dailyBars(symbol, from), now);
       if (bars.length === 0) return null;
       const value = { sessionDate: bars[bars.length - 1].date, closes: bars.map((b) => b.close) };
+      // A late provider bar: return what we have, but retry on the next call.
+      if (value.sessionDate !== session) return value;
       this.cache.set(key, value);
       // Old sessions' entries for this symbol are dead weight.
       for (const k of this.cache.keys()) if (k.startsWith(`${symbol}|`) && k !== key) this.cache.delete(k);

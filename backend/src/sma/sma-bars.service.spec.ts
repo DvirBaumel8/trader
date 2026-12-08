@@ -19,6 +19,15 @@ describe('expectedSession', () => {
   it('after close + 30 -> today', () => {
     expect(expectedSession(AFTER_SETTLE)).toBe('2026-12-08');
   });
+  it('Monday 08:00 ET -> previous Friday', () => {
+    expect(expectedSession(new Date('2026-12-07T13:00:00Z'))).toBe('2026-12-04');
+  });
+  it('day after Thanksgiving (early close 13:00 ET) at 13:45 ET -> that day', () => {
+    expect(expectedSession(new Date('2026-11-27T18:45:00Z'))).toBe('2026-11-27');
+  });
+  it('market holiday weekday after close -> previous trading day', () => {
+    expect(expectedSession(new Date('2026-12-25T23:00:00Z'))).toBe('2026-12-24');
+  });
   it('Saturday -> Friday', () => {
     expect(expectedSession(new Date('2026-12-12T15:00:00Z'))).toBe('2026-12-11');
   });
@@ -57,6 +66,21 @@ describe('SmaBarsService', () => {
     expect(yahoo.dailyBars).toHaveBeenCalledTimes(1);
     await svc.closes(['AAA'], AFTER_SETTLE);
     expect(yahoo.dailyBars).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not cache a stale entry (late provider bar); refetches and returns the new session', async () => {
+    const yahoo = {
+      dailyBars: vi
+        .fn()
+        .mockResolvedValueOnce(bars(['2026-12-04']))
+        .mockResolvedValueOnce(bars(['2026-12-04', '2026-12-07'])),
+    };
+    const svc = new SmaBarsService(yahoo as never);
+    const first = await svc.closes(['AAA'], BEFORE_CLOSE);
+    expect(first.get('AAA')?.sessionDate).toBe('2026-12-04');
+    const second = await svc.closes(['AAA'], BEFORE_CLOSE);
+    expect(yahoo.dailyBars).toHaveBeenCalledTimes(2);
+    expect(second.get('AAA')?.sessionDate).toBe('2026-12-07');
   });
 
   it('fetches at most 5 symbols at a time', async () => {
