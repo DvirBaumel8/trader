@@ -6,7 +6,7 @@ import { UsersService } from '../users/users.service.js';
 import { SmaBarsService } from '../sma/sma-bars.service.js';
 import { crossings } from '../sma/sma.js';
 import { AlertRun } from './alert-run.entity.js';
-import { CallMeBotClient } from './callmebot.client.js';
+import { MessengerClient } from './messenger.client.js';
 import { buildMessage, type ListCrossings } from './message.js';
 
 export type RunResult = {
@@ -41,7 +41,7 @@ export class AlertsService {
     private readonly lists: TickerListsService,
     private readonly users: UsersService,
     private readonly bars: SmaBarsService,
-    private readonly client: CallMeBotClient,
+    private readonly client: MessengerClient,
   ) {}
 
   async run(now = new Date()): Promise<RunResult> {
@@ -81,8 +81,8 @@ export class AlertsService {
     let delivered = 0;
     let total = 0;
     try {
-      if (!process.env.CALLMEBOT_PHONE || !process.env.CALLMEBOT_APIKEY) {
-        return await finish('failed', 'callmebot not configured');
+      if (!this.client.configured()) {
+        return await finish('failed', 'messenger not configured');
       }
       const parts = await this.compose(sessionDate, now);
       if (!parts) return await finish('empty', null);
@@ -97,7 +97,7 @@ export class AlertsService {
       }
       return await finish('sent', null);
     } catch (e) {
-      // Some parts already reached WhatsApp: never retry, or they would be sent twice.
+      // Some parts already reached the phone: never retry, or they would be sent twice.
       const detail =
         delivered > 0 ? `partial: sent ${delivered} of ${total}: ${short(e)}`.slice(0, 200) : short(e);
       this.log.warn(`morning run failed: ${detail}`);
@@ -135,8 +135,8 @@ export class AlertsService {
    * run is unaffected. The first part is marked as a test.
    */
   async test(now = new Date()): Promise<RunResult & { detail?: string }> {
-    if (!process.env.CALLMEBOT_PHONE || !process.env.CALLMEBOT_APIKEY) {
-      return { result: 'failed', detail: 'callmebot not configured' };
+    if (!this.client.configured()) {
+      return { result: 'failed', detail: 'messenger not configured' };
     }
     const spy = (await this.bars.closes(['SPY'], now)).get('SPY') ?? null;
     if (!spy) return { result: 'failed', detail: 'SPY bars unavailable' };

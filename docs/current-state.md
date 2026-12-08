@@ -72,16 +72,18 @@ holdings and watchlist symbols (`backend/src/assistant/prompt.ts`).
 The old journal, transaction, stop, ranking and brief tables and the unused
 watchlist columns stay in the database, unread.
 
-## Morning WhatsApp
+## Morning message
 
 On weekdays around 10:30 Israel time (window 10:15-10:59) the Cloudflare Worker
 in `keepalive/` calls `POST /alerts/sma/run`; the API sends one English
-WhatsApp message through CallMeBot, grouped by list, with the tickers that
+message, grouped by list, with the tickers that
 crossed their SMA. A first `⭐ SMA 150 setup` line names each ticker that
 crossed above SMA 150 while the 150 line is flat or rising (the owner's setup).
 It is sent once per US session (`sma_alert_runs`); a failed
-send is retried by the next call in the window. Needs `CRON_TOKEN`,
-`CALLMEBOT_PHONE`, `CALLMEBOT_APIKEY` and `ALERT_NAME` on Render (see
+send is retried by the next call in the window. It goes to Telegram when
+`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set, else to WhatsApp through
+CallMeBot (`CALLMEBOT_PHONE`, `CALLMEBOT_APIKEY`; its bot was full in Dec 2026).
+Also needs `CRON_TOKEN` and `ALERT_NAME` on Render (see
 [deployment](DEPLOYMENT.md)).
 
 ## Operating facts

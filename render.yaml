@@ -59,6 +59,12 @@ services:
       # Shared secret for POST /alerts/sma/run; the Cloudflare Worker sends it.
       - key: CRON_TOKEN
         sync: false
+      # Telegram bot token and the owner's chat id: the morning SMA message channel.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      # Optional WhatsApp channel (CallMeBot), used only without the Telegram pair.
       # WhatsApp number (with country code) that receives the morning SMA message.
       - key: CALLMEBOT_PHONE
         sync: false

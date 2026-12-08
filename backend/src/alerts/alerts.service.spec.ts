@@ -46,6 +46,7 @@ function make(opts: {
   const sent: string[] = [];
   let fails = opts.sendFails ?? 0;
   const client = {
+    configured: () => Boolean(process.env.CALLMEBOT_PHONE && process.env.CALLMEBOT_APIKEY),
     send: async (text: string) => {
       if (fails > 0) {
         fails--;
@@ -150,11 +151,11 @@ describe('AlertsService.run', () => {
     expect(sent[0]).toContain('Could not load: BAD, OLD');
   });
 
-  it('fails when callmebot is not configured, without leaking', async () => {
+  it('fails when no messenger is configured, without leaking', async () => {
     const { svc, sent, repo } = make({ env: { ALERT_NAME: 'Alex' } });
     expect((await svc.run(MON_1030)).result).toBe('failed');
     expect(sent).toHaveLength(0);
-    expect(repo.rows.get(SESSION)?.detail).toBe('callmebot not configured');
+    expect(repo.rows.get(SESSION)?.detail).toBe('messenger not configured');
   });
 
   it('retries a failed row where nothing was delivered', async () => {
@@ -226,9 +227,9 @@ describe('AlertsService.test', () => {
     expect((await svc.run(MON_1030)).result).toBe('sent');
   });
 
-  it('reports a missing CallMeBot setup without sending', async () => {
+  it('reports a missing messenger setup without sending', async () => {
     const { svc, sent } = make({ env: {} });
-    expect(await svc.test(SAT_1030)).toEqual({ result: 'failed', detail: 'callmebot not configured' });
+    expect(await svc.test(SAT_1030)).toEqual({ result: 'failed', detail: 'messenger not configured' });
     expect(sent).toHaveLength(0);
   });
 });

@@ -157,7 +157,7 @@ backend/src/
   watchlist/     symbols per user
   ticker-lists/  named ticker lists per user and their SMA view (GET /lists/:id/sma)
   sma/           pure SMA maths (sma.ts) and the daily-closes loader (sma-bars.service.ts)
-  alerts/        morning SMA WhatsApp: job (alerts.service.ts), x-cron-token route, CallMeBot client
+  alerts/        morning SMA message: job (alerts.service.ts), x-cron-token route, Telegram/CallMeBot client
   market-data/   Yahoo client: ticker lookup and next earnings (rest parked in backend/lib/market-data)
   instruments/   ticker validation and persistence
   users/, auth/  request identity and authentication
