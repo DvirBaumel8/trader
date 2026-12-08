@@ -111,59 +111,47 @@ The Twelve Data client (extended-hours prices) is parked in
 `TWELVEDATA_API_KEY` is needed; a key already set in the Render dashboard is
 ignored and can be removed.
 
-## 5. Keep the API warm
+## 5. Morning SMA alert call
 
 A free Render web service sleeps after ~15 minutes idle and takes roughly 50
-seconds to wake. For an app opened several times a day, that's a 50-second
-spinner each time it's been idle.
+seconds to wake. Nothing keeps it awake any more; the morning call below wakes
+it.
 
-Render's free tier allows 750 instance hours a month. A service kept awake
-around the clock uses about 730, so a permanent keep-warm ping fits inside
-the cap — but only for a single free service.
-
-A small Cloudflare Worker under `keepalive/` does this, the same solution
-already proven in the sibling `sapako` project — no third-party monitoring
-account, just the Cloudflare credentials this repo already has for Pages:
+A small Cloudflare Worker under `keepalive/` calls the morning SMA alert job:
 
 ```
-Cloudflare Cron Trigger (every 5 minutes)
+Cloudflare Cron Trigger (weekdays 07:25, 07:40, 08:25, 08:40 UTC)
   -> keepalive Worker scheduled handler
-  -> GET https://trader-backend-ufhg.onrender.com/health/ping
-  -> Render free web service stays active
+  -> POST https://trader-backend-ufhg.onrender.com/api/alerts/sma/run
+     (header x-cron-token)
+  -> backend sends the SMA alert once, if it is 10:15-10:59 in Israel
 ```
 
-- `keepalive/src/index.ts` is the scheduled handler and its testable
-  health-check function; `keepalive/src/index.test.ts` covers success, a
-  non-2xx response, and a network failure with a mocked `fetch`.
-- `keepalive/wrangler.jsonc` declares the Worker name and entrypoint. Its cron list
-  is empty since 8 Dec 2026 (the owner turned the 5-minute ping off), so the
-  API sleeps when idle and the first request after that takes about 50 seconds. `workers_dev` is disabled — the Worker has no
-  public route and cannot be used as a proxy or triggered externally.
+- The four UTC times land at 10:25 and 10:40 Israel time in both summer and
+  winter. The backend decides by itself whether the time is right and
+  de-duplicates per session, so the extra runs are harmless; the 10:40 run
+  retries a failed morning. The first call also wakes the sleeping Render
+  service (about 50 seconds), so the request waits up to 180 seconds.
+- `keepalive/src/index.ts` is the scheduled handler and `runMorningAlert`;
+  `keepalive/src/index.test.ts` covers the request, a 401 and a network
+  failure with an injected `fetch`. The token is never logged.
+- `keepalive/wrangler.jsonc` declares the Worker name, entrypoint and crons.
+  `workers_dev` is disabled: the Worker has no public route.
+- `CRON_TOKEN` is a Worker secret, set by the workflow from the repo secret of
+  the same name (`npx wrangler secret put CRON_TOKEN`, after the deploy). The
+  backend needs the same value as its `CRON_TOKEN` environment variable.
 - `.github/workflows/deploy-keepalive.yml` tests, typechecks, and deploys the
   Worker on pushes touching `keepalive/**`, using the same
   `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` repo secrets
   `deploy-web.yml` already uses. Every branch verifies it; only `main`
-  replaces the shared production Worker.
-- It hits `/health/ping` specifically, not `/health` — that endpoint is
-  deliberately DB-free (`backend/src/health/health.controller.ts`), so the
-  keep-warm ping never re-wakes Neon or spends its database compute every
-  five minutes.
-- A failed ping logs to the Worker's Cloudflare logs and does not retry — the
-  next Cron Trigger tries again five minutes later. This is a keepalive, not
-  an availability monitor: it doesn't page or email anyone.
+  replaces the shared production Worker and sets the secret.
+- A failed call is logged to the Worker's Cloudflare logs and not retried
+  inside the run; the next Cron Trigger tries again. It does not page anyone.
 
-One-time setup: push this repo (the workflow deploys on any branch touching
-`keepalive/**`, and replaces the production Worker only from `main`). No
-Cloudflare dashboard steps beyond the Pages ones you already did in step 0 —
-the same API token covers Workers.
-
-This does not remove the cold start after a deploy, or if the Cron Trigger
-lapses, and it does not need to help the database — Neon's own free-tier
-scale-to-zero wakes in well under a second, which nobody notices.
-
-If an UptimeRobot monitor from an earlier setup is still pointed at this
-service, delete it once the Worker is deployed and confirmed — running both
-is harmless but redundant.
+One-time setup: add the repo secret `CRON_TOKEN` and the same value to the
+backend's environment, then push to `main`. No Cloudflare dashboard steps
+beyond the Pages ones you already did in step 0 — the same API token covers
+Workers.
 
 ## 6. Move the real data
 

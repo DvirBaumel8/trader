@@ -1,25 +1,36 @@
-export const RENDER_HEALTH_URL = 'https://trader-backend-ufhg.onrender.com/health/ping';
+export const RUN_URL = 'https://trader-backend-ufhg.onrender.com/api/alerts/sma/run';
 
-type Fetcher = (input: string) => Promise<Response>;
-type ErrorLogger = Pick<Console, 'error'>;
+type Fetcher = typeof fetch;
+type Logger = Pick<Console, 'log' | 'error'>;
 
-export async function pingRenderHealth(
+// Calls the backend's morning SMA alert job. The server decides whether it is
+// the right time of day and de-duplicates, so extra cron runs are harmless.
+// Never log the token.
+export async function runMorningAlert(
+  token: string,
   fetcher: Fetcher = fetch,
-  logger: ErrorLogger = console,
+  logger: Logger = console,
 ): Promise<void> {
   try {
-    const response = await fetcher(RENDER_HEALTH_URL);
+    const response = await fetcher(RUN_URL, {
+      method: 'POST',
+      headers: { 'x-cron-token': token },
+      signal: AbortSignal.timeout(180_000),
+    });
     if (!response.ok) {
-      logger.error(`Trader keepalive health check returned HTTP ${response.status}`);
+      logger.error(`SMA morning call returned HTTP ${response.status}`);
+      return;
     }
+    const body = (await response.json().catch(() => ({}))) as { result?: unknown };
+    logger.log(`SMA morning call status ${response.status} result ${String(body.result)}`);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    logger.error(`Trader keepalive health check failed: ${message}`);
+    logger.error(`SMA morning call failed: ${message}`);
   }
 }
 
 export default {
-  scheduled(_controller, _env, ctx) {
-    ctx.waitUntil(pingRenderHealth());
+  scheduled(_controller, env, ctx) {
+    ctx.waitUntil(runMorningAlert(env.CRON_TOKEN));
   },
-} satisfies ExportedHandler;
+} satisfies ExportedHandler<{ CRON_TOKEN: string }>;
