@@ -24,7 +24,6 @@ export interface TickerListRow {
 }
 
 const NOT_FOUND = 'הרשימה לא נמצאה';
-const DUPLICATE = 'כבר יש רשימה בשם הזה';
 
 @Injectable()
 export class TickerListsService {
@@ -196,6 +195,6 @@ export class TickerListsService {
 
   private async assertNameFree(userId: string, name: string, exceptId?: string): Promise<void> {
     const same = await this.lists.findOne({ where: { userId, name } });
-    if (same && same.id !== exceptId) throw new ConflictException(DUPLICATE);
+    if (same && same.id !== exceptId) throw new ConflictException(`כבר יש רשימה בשם "${name}"`);
   }
 }

@@ -29,21 +29,20 @@ const pct = fmtMove;
 const ARROW = { up: '↗', flat: '→', down: '↘' } as const;
 const SLOPE_TONE = { up: 'text-up', flat: 'text-muted', down: 'text-down' } as const;
 
+/** Ticker | price | distance from the line | the line's 10-day direction. */
+const GRID = 'grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_5.5rem] items-center gap-2';
+
 function SmaItem({ row, hasGraph }: { row: SmaRow; hasGraph: boolean }) {
   const tone = row.slope ? SLOPE_TONE[row.slope] : 'text-muted';
   return (
-    <li data-testid={`sma-${row.symbol}`} className="flex items-center gap-3 rounded-lg border border-border px-3 py-2">
+    <li data-testid={`sma-${row.symbol}`} className={`${GRID} py-2 text-sm`}>
       <TickerLink symbol={row.symbol} hasGraph={hasGraph} className="-my-1 font-medium" />
-      <span className="min-w-0 flex-1 truncate text-sm text-muted">{row.name}</span>
-      <span dir="ltr" className="flex shrink-0 items-center gap-3 text-sm tabular-nums">
-        <span>{row.close.toFixed(2)}</span>
-        <span className={row.distancePct >= 0 ? 'text-up' : 'text-down'}>{pct(row.distancePct)}</span>
-        {row.slope && (
-          <span className={`flex items-center gap-1 ${tone}`}>
-            <span>{ARROW[row.slope]}</span>
-            {row.slopePct !== null && <span className={tone}>{pct(row.slopePct)}</span>}
-          </span>
-        )}
+      <span dir="ltr" className="text-end tabular-nums">{row.close.toFixed(2)}</span>
+      <span dir="ltr" className={`text-end tabular-nums ${row.distancePct >= 0 ? 'text-up' : 'text-down'}`}>
+        {pct(row.distancePct)}
+      </span>
+      <span dir="ltr" className={`text-end tabular-nums ${tone}`}>
+        {row.slope ? `${ARROW[row.slope]} ${row.slopePct !== null ? pct(row.slopePct) : ''}` : '—'}
       </span>
     </li>
   );
@@ -51,9 +50,15 @@ function SmaItem({ row, hasGraph }: { row: SmaRow; hasGraph: boolean }) {
 
 function Section({ title, rows, knowledge }: { title: string; rows: SmaRow[]; knowledge: { has: (s: string) => boolean } }) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1">
       <h2 className="text-sm font-semibold">{title}</h2>
-      <ul className="space-y-2">
+      <div className={`${GRID} border-b border-border pb-1 text-xs text-muted`}>
+        <span>טיקר</span>
+        <span className="text-end">מחיר</span>
+        <span className="text-end">מרחק מהקו</span>
+        <span className="text-end">כיוון הקו</span>
+      </div>
+      <ul className="divide-y divide-border">
         {rows.map((r) => (
           <SmaItem key={r.symbol} row={r} hasGraph={knowledge.has(r.symbol)} />
         ))}
@@ -295,6 +300,9 @@ export function Lists() {
                   </button>
                 ))}
               </div>
+              <p className="text-xs text-muted">
+                מרחק מהקו: כמה המחיר רחוק מ-SMA {period}. כיוון הקו: כמה ה-SMA עצמו עלה או ירד ב-10 ימי המסחר האחרונים.
+              </p>
               {sma.isLoading && <p className="text-sm text-muted">טוען…</p>}
               {sma.isError && <p className="text-sm text-down">{(sma.error as Error).message}</p>}
               {sma.data && (

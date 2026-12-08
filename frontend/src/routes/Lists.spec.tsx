@@ -67,10 +67,10 @@ it('renders numbers inside dir=ltr with sign and colour', async () => {
   const dist = within(row).getByText('+4.1%');
   expect(dist.closest('[dir="ltr"]')).not.toBeNull();
   expect(dist).toHaveClass('text-up');
-  expect(within(row).getByText('+1.8%')).toHaveClass('text-up');
+  expect(within(row).getByText('↗ +1.8%')).toHaveClass('text-up');
   expect(within(row).getByText('120.50').closest('[dir="ltr"]')).not.toBeNull();
   expect(within(screen.getByTestId('sma-INTC')).getByText('−9.1%')).toHaveClass('text-down');
-  expect(within(screen.getByTestId('sma-AMD')).getByText('→').parentElement).toHaveClass('text-muted');
+  expect(within(screen.getByTestId('sma-AMD')).getByText(/^→/)).toHaveClass('text-muted');
 });
 
 it('switches lists with the picker', async () => {
