@@ -95,6 +95,10 @@ list, matching the watchlist limit.
 - `SMA_n(t)` = mean of the `n` closes ending at session `t`. A ticker with
   fewer than `n` closes shows `—` for that SMA and is never reported as
   crossing it.
+- Direction of an SMA (owner's request, 8 Dec): `slopePct` = change of
+  `SMA_n` over the last 10 sessions, `(SMA_n(t) - SMA_n(t-10)) / SMA_n(t-10)`.
+  `up` when above +0.3%, `down` when below -0.3%, otherwise `flat`. Too
+  little history for `t-10`: no direction.
 - Crossed above at session `t`: `close(t-1) <= SMA_n(t-1)` and
   `close(t) > SMA_n(t)`. Crossed below: `close(t-1) >= SMA_n(t-1)` and
   `close(t) < SMA_n(t)`.
@@ -108,7 +112,7 @@ list, matching the watchlist limit.
   `PUT /lists/:id/items/order {symbols}`.
 - `GET /lists/:id/sma?period=50` returns `{ period, sessionDate, above:
   [...], below: [...], missing: [...] }`, each row `{ symbol, name, close,
-  sma, distancePct }`. Above and below are sorted by distance, largest
+  sma, distancePct, slope: 'up'|'flat'|'down'|null, slopePct }`. Above and below are sorted by distance, largest
   first.
 
 ### Morning job
@@ -125,7 +129,9 @@ list, matching the watchlist limit.
   (6) send one WhatsApp message; (7) write the run row.
 - Message (Hebrew, one line per ticker, tickers grouped):
   `בוקר טוב <ALERT_NAME> 👋` + `חציות ב-<session date>:` +
-  `TSM ⬆️ חצתה מעל SMA 50, SMA 150` / `META ⬇️ ירדה מתחת ל-SMA 20`.
+  `TSM ⬆️ חצתה מעל SMA 50 (עולה), SMA 150 (שטוח)` /
+  `META ⬇️ ירדה מתחת ל-SMA 20 (יורד)`: each crossed SMA carries its
+  direction.
   No crossings: `בוקר טוב <ALERT_NAME>. אין חציות ב-<date>.`
   `ALERT_NAME` is a Render env var, so no personal name sits in the public
   repo. No list tickers at all: nothing is sent and the run is `empty`. A ticker whose bars
@@ -153,7 +159,8 @@ list, matching the watchlist limit.
   page, not a browser dialog).
 - SMA chips: 20 50 100 150 200; the choice is remembered on the device.
 - Two sections: **מעל SMA 50 (n)** and **מתחת ל-SMA 50 (n)**; rows show
-  ticker (link to its knowledge graph when one exists), close, distance %.
+  ticker (link to its knowledge graph when one exists), close, distance %,
+  and the SMA's direction as ↗ / → / ↘ with its 10-session change in %.
 - Add box and remove, like Holdings.
 
 ## Setup the owner does once
