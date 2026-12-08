@@ -1,6 +1,8 @@
 import {
-  Body, Controller, Delete, Get, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Put,
+  BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Put, Query,
 } from '@nestjs/common';
+import { SmaBarsService } from '../sma/sma-bars.service.js';
+import { SMA_PERIODS, SmaPeriod, Slope, smaPoint } from '../sma/sma.js';
 import { TickerListsService } from './ticker-lists.service.js';
 import { ListNameDto, OrderIdsDto } from './dto.js';
 import { AddSymbolsDto } from '../lists/add-symbols.dto.js';
@@ -10,9 +12,30 @@ import { OrderSymbolsDto } from '../lists/order.dto.js';
 const listId = () =>
   new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException('הרשימה לא נמצאה') });
 
+export interface SmaRow {
+  symbol: string;
+  name: string | null;
+  close: number;
+  sma: number;
+  distancePct: number;
+  slope: Slope | null;
+  slopePct: number | null;
+}
+
+export interface SmaView {
+  period: SmaPeriod;
+  sessionDate: string | null;
+  above: SmaRow[];
+  below: SmaRow[];
+  missing: string[];
+}
+
 @Controller('lists')
 export class TickerListsController {
-  constructor(private readonly lists: TickerListsService) {}
+  constructor(
+    private readonly lists: TickerListsService,
+    private readonly smaBars: SmaBarsService,
+  ) {}
 
   @Get()
   all() {
@@ -39,6 +62,43 @@ export class TickerListsController {
   async remove(@Param('id', listId()) id: string) {
     await this.lists.remove(id);
     return { ok: true };
+  }
+
+  @Get(':id/sma')
+  async sma(@Param('id', listId()) id: string, @Query('period') periodRaw?: string): Promise<SmaView> {
+    const period = Number(periodRaw);
+    if (!(SMA_PERIODS as readonly number[]).includes(period)) {
+      throw new BadRequestException('תקופת SMA לא נתמכת');
+    }
+    const items = await this.lists.symbolsFor(id);
+    const data = await this.smaBars.closes(items.map((i) => i.symbol));
+    const sessionDate = [...data.values()].reduce<string | null>(
+      (max, d) => (d && (max === null || d.sessionDate > max) ? d.sessionDate : max),
+      null,
+    );
+    const above: SmaRow[] = [];
+    const below: SmaRow[] = [];
+    const missing: string[] = [];
+    for (const { symbol, name } of items) {
+      const d = data.get(symbol.toUpperCase());
+      if (!d || d.sessionDate !== sessionDate) {
+        missing.push(symbol);
+        continue;
+      }
+      const p = smaPoint(d.closes, period);
+      if (p.sma === null || p.distancePct === null) {
+        missing.push(symbol);
+        continue;
+      }
+      const row: SmaRow = {
+        symbol, name, close: p.close, sma: p.sma, distancePct: p.distancePct, slope: p.slope, slopePct: p.slopePct,
+      };
+      (p.distancePct >= 0 ? above : below).push(row);
+    }
+    const byDistance = (a: SmaRow, b: SmaRow) => Math.abs(b.distancePct) - Math.abs(a.distancePct);
+    above.sort(byDistance);
+    below.sort(byDistance);
+    return { period: period as SmaPeriod, sessionDate, above, below, missing };
   }
 
   @Post(':id/items')

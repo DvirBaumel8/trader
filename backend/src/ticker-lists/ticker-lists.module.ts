@@ -6,6 +6,7 @@ import { Instrument } from '../instruments/instrument.entity.js';
 import { TickerListsService } from './ticker-lists.service.js';
 import { TickerListsController } from './ticker-lists.controller.js';
 import { InstrumentsModule } from '../instruments/instruments.module.js';
+import { SmaModule } from '../sma/sma.module.js';
 import { UsersModule } from '../users/users.module.js';
 
 @Module({
@@ -13,6 +14,7 @@ import { UsersModule } from '../users/users.module.js';
     TypeOrmModule.forFeature([TickerList, TickerListItem, Instrument]),
     InstrumentsModule,
     UsersModule,
+    SmaModule,
   ],
   providers: [TickerListsService],
   controllers: [TickerListsController],
