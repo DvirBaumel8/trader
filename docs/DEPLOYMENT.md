@@ -135,8 +135,9 @@ Cloudflare Cron Trigger (every 5 minutes)
 - `keepalive/src/index.ts` is the scheduled handler and its testable
   health-check function; `keepalive/src/index.test.ts` covers success, a
   non-2xx response, and a network failure with a mocked `fetch`.
-- `keepalive/wrangler.jsonc` declares the Worker name, entrypoint, and the
-  `*/5 * * * *` Cron Trigger. `workers_dev` is disabled — the Worker has no
+- `keepalive/wrangler.jsonc` declares the Worker name and entrypoint. Its cron list
+  is empty since 8 Dec 2026 (the owner turned the 5-minute ping off), so the
+  API sleeps when idle and the first request after that takes about 50 seconds. `workers_dev` is disabled — the Worker has no
   public route and cannot be used as a proxy or triggered externally.
 - `.github/workflows/deploy-keepalive.yml` tests, typechecks, and deploys the
   Worker on pushes touching `keepalive/**`, using the same
