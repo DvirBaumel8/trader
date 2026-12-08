@@ -5,6 +5,16 @@ import worker, { runMorningAlert, RUN_URL } from './index';
 const TOKEN = 'secret-token-123';
 
 describe('runMorningAlert', () => {
+  it('skips the call when the token is empty', async () => {
+    const fetcher = vi.fn();
+    const logger = { log: vi.fn(), error: vi.fn() };
+
+    await runMorningAlert('', fetcher, logger);
+
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(logger.error).toHaveBeenCalledWith('SMA morning call skipped: CRON_TOKEN is not set');
+  });
+
   it('POSTs to the run URL with the cron token header', async () => {
     const fetcher = vi
       .fn()
@@ -46,11 +56,18 @@ describe('runMorningAlert', () => {
 });
 
 describe('scheduled', () => {
-  it('hands the call to waitUntil', () => {
-    const waitUntil = vi.fn();
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ result: 'skipped' })));
-    (worker as any).scheduled({}, { CRON_TOKEN: TOKEN }, { waitUntil });
-    expect(waitUntil).toHaveBeenCalledTimes(1);
+  it('awaits the call and sends the env token', async () => {
+    const promises: Promise<unknown>[] = [];
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ result: 'skipped' }));
+    vi.stubGlobal('fetch', fetchMock);
+    worker.scheduled!(
+      {} as ScheduledController,
+      { CRON_TOKEN: TOKEN },
+      { waitUntil: (p: Promise<unknown>) => void promises.push(p) } as unknown as ExecutionContext,
+    );
+    await Promise.all(promises);
+    expect(promises).toHaveLength(1);
+    expect(fetchMock.mock.calls[0][1].headers['x-cron-token']).toBe(TOKEN);
     vi.unstubAllGlobals();
   });
 });

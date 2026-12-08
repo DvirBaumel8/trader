@@ -11,6 +11,10 @@ export async function runMorningAlert(
   fetcher: Fetcher = fetch,
   logger: Logger = console,
 ): Promise<void> {
+  if (!token) {
+    logger.error('SMA morning call skipped: CRON_TOKEN is not set');
+    return;
+  }
   try {
     const response = await fetcher(RUN_URL, {
       method: 'POST',

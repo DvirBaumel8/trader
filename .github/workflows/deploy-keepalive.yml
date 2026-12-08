@@ -50,4 +50,4 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
-        run: echo "$CRON_TOKEN" | npx wrangler secret put CRON_TOKEN
+        run: test -n "$CRON_TOKEN" && echo "$CRON_TOKEN" | npx wrangler secret put CRON_TOKEN
