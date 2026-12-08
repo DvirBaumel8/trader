@@ -12,7 +12,7 @@ exists, what is public, what writes, and how to authenticate.
 ## Authentication
 
 Every route needs a bearer token except those marked `@Public()`: the
-`/auth/*` routes below, `GET /health`, `GET /health/ping` and `POST /alerts/sma/run` (guarded by `x-cron-token` instead).
+`/auth/*` routes below, `GET /health`, `GET /health/ping`, `POST /alerts/sma/run` and `POST /alerts/sma/test` (guarded by `x-cron-token` instead).
 
 ```
 POST /auth/login  { "password": "..." }  ->  { "accessToken": "...", "user": { ... } }
@@ -118,6 +118,7 @@ simple-moving-average view. Ids are UUIDs; a malformed or foreign id is a 404
 | Route | Notes |
 |---|---|
 | `POST /alerts/sma/run` | Public (no bearer token) but guarded by the `x-cron-token` header, compared with `CRON_TOKEN` in constant time; a missing or wrong token, or an unset `CRON_TOKEN`, is 401. Called on weekdays by the Cloudflare Worker (`keepalive/`). Outside 10:15-10:59 Israel time it returns `{ result: 'skipped' }` and does nothing. Otherwise it sends at most one WhatsApp message (CallMeBot) per US session: `{ result, sessionDate? }` where `result` is `skipped`, `already-sent` (this session was already handled), `sent`, `failed` (the send or data load failed; a later call in the window retries) or `empty` (nothing to report, no message sent). Status 200 in every case. |
+| `POST /alerts/sma/test` | Same token guard. Sends the current message now, marked `🧪 TEST`, for checking the setup: no time window, no once-per-session guard, nothing written, so the real morning run is unaffected. `{ result: 'sent' \| 'empty' \| 'failed', sessionDate?, detail? }`. |
 
 ### Market — `market/`
 

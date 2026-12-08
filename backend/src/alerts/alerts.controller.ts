@@ -11,11 +11,24 @@ export class AlertsController {
   @Post('run')
   @HttpCode(200)
   async run(@Headers('x-cron-token') token: string | undefined) {
-    const expected = process.env.CRON_TOKEN;
-    if (!expected || !token) throw new UnauthorizedException();
-    const a = Buffer.from(token);
-    const b = Buffer.from(expected);
-    if (a.length !== b.length || !timingSafeEqual(a, b)) throw new UnauthorizedException();
+    checkToken(token);
     return this.alerts.run();
   }
+
+  /** Sends the message now, outside the window, without recording a run. */
+  @Public()
+  @Post('test')
+  @HttpCode(200)
+  async test(@Headers('x-cron-token') token: string | undefined) {
+    checkToken(token);
+    return this.alerts.test();
+  }
+}
+
+function checkToken(token: string | undefined): void {
+  const expected = process.env.CRON_TOKEN;
+  if (!expected || !token) throw new UnauthorizedException();
+  const a = Buffer.from(token);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) throw new UnauthorizedException();
 }

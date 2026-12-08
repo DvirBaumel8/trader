@@ -210,3 +210,25 @@ describe('AlertsService.run', () => {
     expect((await make().svc.run(new Date('2026-07-06T07:30:00Z'))).result).not.toBe('skipped'); // 10:30
   });
 });
+
+describe('AlertsService.test', () => {
+  afterEach(() => {
+    for (const k of ['CALLMEBOT_PHONE', 'CALLMEBOT_APIKEY', 'ALERT_NAME']) delete process.env[k];
+  });
+
+  it('sends now, outside the window, marked as a test, and records nothing', async () => {
+    const { svc, repo, sent } = make();
+    expect(await svc.test(SAT_1030)).toEqual({ result: 'sent', sessionDate: SESSION });
+    expect(sent).toHaveLength(1);
+    expect(sent[0].startsWith('🧪 TEST\nGood morning Alex 👋')).toBe(true);
+    expect(repo.rows.size).toBe(0);
+    // The real morning run still sends afterwards.
+    expect((await svc.run(MON_1030)).result).toBe('sent');
+  });
+
+  it('reports a missing CallMeBot setup without sending', async () => {
+    const { svc, sent } = make({ env: {} });
+    expect(await svc.test(SAT_1030)).toEqual({ result: 'failed', detail: 'callmebot not configured' });
+    expect(sent).toHaveLength(0);
+  });
+});

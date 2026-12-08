@@ -84,28 +84,8 @@ export class AlertsService {
       if (!process.env.CALLMEBOT_PHONE || !process.env.CALLMEBOT_APIKEY) {
         return await finish('failed', 'callmebot not configured');
       }
-      const user = await this.users.ensureDefaultUser();
-      const lists = await this.lists.allForUser(user.id);
-      const symbols = [...new Set(lists.flatMap((l) => l.symbols.map((s) => s.symbol.toUpperCase())))];
-      if (symbols.length === 0) return await finish('empty', null);
-
-      const data = await this.bars.closes(symbols, now);
-      const failed: string[] = [];
-      const grouped: ListCrossings[] = lists.map((l) => ({
-        list: l.name,
-        items: l.symbols.flatMap(({ symbol }) => {
-          const d = data.get(symbol.toUpperCase());
-          if (!d || d.sessionDate !== sessionDate) {
-            if (!failed.includes(symbol)) failed.push(symbol);
-            return [];
-          }
-          const crosses = crossings(d.closes);
-          return crosses.length ? [{ symbol, crosses }] : [];
-        }),
-      }));
-
-      const name = process.env.ALERT_NAME || 'there';
-      const parts = buildMessage(name, sessionDate, grouped, failed);
+      const parts = await this.compose(sessionDate, now);
+      if (!parts) return await finish('empty', null);
       total = parts.length;
       for (const part of parts) {
         try {
@@ -123,5 +103,50 @@ export class AlertsService {
       this.log.warn(`morning run failed: ${detail}`);
       return await finish('failed', detail);
     }
+  }
+
+  /** The message parts for one session, or null when no list has a ticker. */
+  private async compose(sessionDate: string, now: Date): Promise<string[] | null> {
+    const user = await this.users.ensureDefaultUser();
+    const lists = await this.lists.allForUser(user.id);
+    const symbols = [...new Set(lists.flatMap((l) => l.symbols.map((s) => s.symbol.toUpperCase())))];
+    if (symbols.length === 0) return null;
+    const data = await this.bars.closes(symbols, now);
+    const failed: string[] = [];
+    const grouped: ListCrossings[] = lists.map((l) => ({
+      list: l.name,
+      items: l.symbols.flatMap(({ symbol }) => {
+        const d = data.get(symbol.toUpperCase());
+        if (!d || d.sessionDate !== sessionDate) {
+          if (!failed.includes(symbol)) failed.push(symbol);
+          return [];
+        }
+        const crosses = crossings(d.closes);
+        return crosses.length ? [{ symbol, crosses }] : [];
+      }),
+    }));
+    const name = process.env.ALERT_NAME || 'there';
+    return buildMessage(name, sessionDate, grouped, failed);
+  }
+
+  /**
+   * Sends today's message now, for the owner to check the setup: no time
+   * window, no once-per-session guard, nothing written, so the real morning
+   * run is unaffected. The first part is marked as a test.
+   */
+  async test(now = new Date()): Promise<RunResult & { detail?: string }> {
+    if (!process.env.CALLMEBOT_PHONE || !process.env.CALLMEBOT_APIKEY) {
+      return { result: 'failed', detail: 'callmebot not configured' };
+    }
+    const spy = (await this.bars.closes(['SPY'], now)).get('SPY') ?? null;
+    if (!spy) return { result: 'failed', detail: 'SPY bars unavailable' };
+    const parts = await this.compose(spy.sessionDate, now);
+    if (!parts) return { result: 'empty', sessionDate: spy.sessionDate };
+    try {
+      for (const [i, part] of parts.entries()) await this.client.send(i === 0 ? `🧪 TEST\n${part}` : part);
+    } catch (e) {
+      return { result: 'failed', sessionDate: spy.sessionDate, detail: short(e) };
+    }
+    return { result: 'sent', sessionDate: spy.sessionDate };
   }
 }
