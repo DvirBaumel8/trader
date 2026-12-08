@@ -112,6 +112,7 @@ it('delete asks in the page and calls DELETE only after confirm', async () => {
   const confirmSpy = vi.spyOn(window, 'confirm');
   renderIt();
   await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימה' }));
   await userEvent.click(screen.getByRole('button', { name: 'מחק רשימה' }));
   expect(vi.mocked(api).mock.calls.some(([, o]) => (o as { method?: string } | undefined)?.method === 'DELETE')).toBe(false);
   await userEvent.click(screen.getByRole('button', { name: 'אישור מחיקה' }));
@@ -123,6 +124,7 @@ it('creates a list', async () => {
   setup();
   renderIt();
   await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימה' }));
   await userEvent.click(screen.getByRole('button', { name: 'רשימה חדשה' }));
   await userEvent.type(screen.getByPlaceholderText('שם הרשימה'), 'אנרגיה');
   await userEvent.click(screen.getByRole('button', { name: 'צור' }));
@@ -135,6 +137,7 @@ it('renames a list', async () => {
   setup();
   renderIt();
   await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימה' }));
   await userEvent.click(screen.getByRole('button', { name: 'שנה שם' }));
   const box = screen.getByPlaceholderText('שם הרשימה');
   await userEvent.clear(box);
@@ -203,6 +206,7 @@ it('clears a stale create error when the name form is reopened', async () => {
   });
   renderIt();
   await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימה' }));
   await userEvent.click(screen.getByRole('button', { name: 'רשימה חדשה' }));
   await userEvent.type(screen.getByPlaceholderText('שם הרשימה'), 'x');
   await userEvent.click(screen.getByRole('button', { name: 'צור' }));
@@ -210,4 +214,30 @@ it('clears a stale create error when the name form is reopened', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'ביטול' }));
   await userEvent.click(screen.getByRole('button', { name: 'רשימה חדשה' }));
   expect(screen.queryByText('שם כבר קיים')).toBeNull();
+});
+
+it('hides the list edit buttons until edit mode is on', async () => {
+  setup();
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  for (const name of ['רשימה חדשה', 'שנה שם', 'מחק רשימה']) expect(screen.queryByRole('button', { name })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימה' }));
+  for (const name of ['רשימה חדשה', 'שנה שם', 'מחק רשימה']) expect(screen.getByRole('button', { name })).toBeInTheDocument();
+});
+
+it('sorts rows by a column: first tap, second tap reverses, third restores', async () => {
+  setup();
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  const order = () => screen.getAllByTestId(/^sma-/).map((el) => el.dataset.testid);
+  const initial = order();
+  const price = () => screen.getAllByRole('button', { name: /^מיון לפי מחיר/ })[0];
+  await userEvent.click(price());
+  const desc = order();
+  await userEvent.click(price());
+  const asc = order();
+  expect(asc).not.toEqual(desc);
+  await userEvent.click(price());
+  expect(order()).toEqual(initial);
+  expect(window.localStorage.getItem('lists.sort')).not.toBeNull();
 });

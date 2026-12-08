@@ -48,18 +48,90 @@ function SmaItem({ row, hasGraph }: { row: SmaRow; hasGraph: boolean }) {
   );
 }
 
-function Section({ title, rows, knowledge }: { title: string; rows: SmaRow[]; knowledge: { has: (s: string) => boolean } }) {
+export type ListSortKey = 'ticker' | 'price' | 'distance' | 'slope';
+export interface ListSort {
+  key: ListSortKey;
+  dir: 'asc' | 'desc';
+}
+
+/** Tap cycle: first direction, then the other, then back to the default order (null). */
+export function nextListSort(current: ListSort | null, key: ListSortKey): ListSort | null {
+  const first = key === 'ticker' ? 'asc' : 'desc';
+  if (!current || current.key !== key) return { key, dir: first };
+  if (current.dir === first) return { key, dir: first === 'asc' ? 'desc' : 'asc' };
+  return null;
+}
+
+/** Display-only ordering; missing values last; ties by symbol. */
+export function sortSmaRows(rows: SmaRow[], sort: ListSort | null): SmaRow[] {
+  if (!sort) return rows;
+  const sign = sort.dir === 'asc' ? 1 : -1;
+  const value = (r: SmaRow): number | null =>
+    sort.key === 'price' ? r.close : sort.key === 'distance' ? r.distancePct : r.slopePct;
+  return [...rows].sort((a, b) => {
+    if (sort.key === 'ticker') return sign * a.symbol.localeCompare(b.symbol);
+    const va = value(a);
+    const vb = value(b);
+    if (va === null && vb !== null) return 1;
+    if (vb === null && va !== null) return -1;
+    if (va !== null && vb !== null && va !== vb) return sign * (va - vb);
+    return a.symbol.localeCompare(b.symbol);
+  });
+}
+
+function HeaderCell({
+  label,
+  col,
+  sort,
+  onSort,
+  end,
+}: {
+  label: string;
+  col: ListSortKey;
+  sort: ListSort | null;
+  onSort: (key: ListSortKey) => void;
+  end?: boolean;
+}) {
+  const active = sort?.key === col ? sort.dir : null;
+  return (
+    <button
+      type="button"
+      onClick={() => onSort(col)}
+      aria-sort={active === 'asc' ? 'ascending' : active === 'desc' ? 'descending' : 'none'}
+      aria-label={`מיון לפי ${label}${active ? `, ${active === 'asc' ? 'עולה' : 'יורד'}` : ''}`}
+      className={`${end ? 'text-end' : 'text-start'} ${active ? 'text-text' : ''}`}
+    >
+      {label}
+      {active && <span aria-hidden="true"> {active === 'asc' ? '▲' : '▼'}</span>}
+    </button>
+  );
+}
+
+function Section({
+  title,
+  rows,
+  knowledge,
+  sort,
+  onSort,
+}: {
+  title: string;
+  rows: SmaRow[];
+  knowledge: { has: (s: string) => boolean };
+  sort: ListSort | null;
+  onSort: (key: ListSortKey) => void;
+}) {
+  if (rows.length === 0) return <h2 className="text-sm font-semibold">{title}</h2>;
   return (
     <div className="space-y-1">
       <h2 className="text-sm font-semibold">{title}</h2>
       <div className={`${GRID} border-b border-border pb-1 text-xs text-muted`}>
-        <span>טיקר</span>
-        <span className="text-end">מחיר</span>
-        <span className="text-end">מרחק מהקו</span>
-        <span className="text-end">כיוון הקו</span>
+        <HeaderCell label="טיקר" col="ticker" sort={sort} onSort={onSort} />
+        <HeaderCell label="מחיר" col="price" sort={sort} onSort={onSort} end />
+        <HeaderCell label="מרחק מהקו" col="distance" sort={sort} onSort={onSort} end />
+        <HeaderCell label="כיוון הקו" col="slope" sort={sort} onSort={onSort} end />
       </div>
       <ul className="divide-y divide-border">
-        {rows.map((r) => (
+        {sortSmaRows(rows, sort).map((r) => (
           <SmaItem key={r.symbol} row={r} hasGraph={knowledge.has(r.symbol)} />
         ))}
       </ul>
@@ -73,6 +145,8 @@ export function Lists() {
   const [selectedId, setSelectedId] = usePersistentState<string | null>('lists.selected', null, Infinity);
   const [storedPeriod, setPeriod] = usePersistentState<number>('lists.smaPeriod', 50, Infinity);
   const period = (SMA_PERIODS as readonly number[]).includes(storedPeriod) ? storedPeriod : 50;
+  const [sort, setSort] = usePersistentState<ListSort | null>('lists.sort', null, Infinity);
+  const onSort = (key: ListSortKey) => setSort(nextListSort(sort, key));
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [nameMode, setNameMode] = useState<'new' | 'rename' | null>(null);
@@ -172,6 +246,8 @@ export function Lists() {
             onChange={(next) => {
               setEditing(next);
               setConfirming(null);
+              setConfirmDelete(false);
+              setNameMode(null);
             }}
             noun="רשימה"
           />
@@ -202,8 +278,10 @@ export function Lists() {
             ))}
           </select>
         )}
-        <Button className="shrink-0 whitespace-nowrap" onClick={() => openName('new')}>רשימה חדשה</Button>
-        {selected && (
+        {(editing || !selected) && (
+          <Button className="shrink-0 whitespace-nowrap" onClick={() => openName('new')}>רשימה חדשה</Button>
+        )}
+        {selected && editing && (
           <>
             <Button className="shrink-0 whitespace-nowrap" onClick={() => openName('rename')}>שנה שם</Button>
             {!confirmDelete ? (
@@ -307,8 +385,8 @@ export function Lists() {
               {sma.isError && <p className="text-sm text-down">{(sma.error as Error).message}</p>}
               {sma.data && (
                 <div className="space-y-4">
-                  <Section title={`מעל SMA ${period} (${sma.data.above.length})`} rows={sma.data.above} knowledge={knowledge} />
-                  <Section title={`מתחת ל-SMA ${period} (${sma.data.below.length})`} rows={sma.data.below} knowledge={knowledge} />
+                  <Section title={`מעל SMA ${period} (${sma.data.above.length})`} rows={sma.data.above} knowledge={knowledge} sort={sort} onSort={onSort} />
+                  <Section title={`מתחת ל-SMA ${period} (${sma.data.below.length})`} rows={sma.data.below} knowledge={knowledge} sort={sort} onSort={onSort} />
                   {sma.data.missing.length > 0 && (
                     <p className="text-xs text-muted">אין נתונים: {sma.data.missing.join(', ')}</p>
                   )}
