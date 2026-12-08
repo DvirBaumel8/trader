@@ -257,27 +257,35 @@ export function Lists() {
       {isLoading && <p className="text-sm text-muted">טוען…</p>}
       {isError && <p className="text-sm text-down">לא הצלחתי לטעון את הרשימות.</p>}
 
-      <div className="flex flex-wrap items-center gap-2">
-        {selected && (
-          <select
-            aria-label="רשימה"
-            className={inputClasses('md', 'w-auto min-w-0 flex-1')}
-            value={selected.id}
-            onChange={(e) => {
-              setSelectedId(e.target.value);
-              setEditing(false);
-              setConfirmDelete(false);
-              setNameMode(null);
-              setResult('');
-            }}
-          >
-            {lists!.map((l) => (
-              <option key={l.id} value={l.id}>
+      {selected && (
+        <div role="tablist" aria-label="רשימות" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {lists!.map((l) => {
+            const on = l.id === selected.id;
+            return (
+              <button
+                key={l.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => {
+                  setSelectedId(l.id);
+                  setEditing(false);
+                  setConfirmDelete(false);
+                  setNameMode(null);
+                  setResult('');
+                }}
+                className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm ${
+                  on ? 'border-accent/40 bg-accent/10 text-accent' : 'border-border text-muted'
+                }`}
+              >
                 {l.name}
-              </option>
-            ))}
-          </select>
-        )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
         {(editing || !selected) && (
           <Button className="shrink-0 whitespace-nowrap" onClick={() => openName('new')}>רשימה חדשה</Button>
         )}

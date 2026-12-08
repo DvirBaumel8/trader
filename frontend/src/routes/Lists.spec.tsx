@@ -74,11 +74,13 @@ it('renders numbers inside dir=ltr with sign and colour', async () => {
   expect(within(screen.getByTestId('sma-AMD')).getByText('→')).toHaveClass('text-muted');
 });
 
-it('switches lists with the picker', async () => {
+it('shows the lists side by side and switches on tap', async () => {
   setup();
   renderIt();
   await screen.findByTestId('sma-NVDA');
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'רשימה' }), 'b');
+  expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['טכנולוגיה', 'בנקים']);
+  await userEvent.click(screen.getByRole('tab', { name: 'בנקים' }));
+  expect(screen.getByRole('tab', { name: 'בנקים' })).toHaveAttribute('aria-selected', 'true');
   await waitFor(() => expect(calls()).toContain('/lists/b/sma?period=50'));
   expect(window.localStorage.getItem('lists.selected')).toContain('b');
 });
@@ -195,7 +197,7 @@ it('falls back to the first list when the saved selection no longer exists', asy
   renderIt();
   await screen.findByTestId('sma-NVDA');
   expect(calls()).toContain('/lists/a/sma?period=50');
-  expect(screen.getByRole('combobox', { name: 'רשימה' })).toHaveValue('a');
+  expect(screen.getByRole('tab', { name: 'טכנולוגיה' })).toHaveAttribute('aria-selected', 'true');
 });
 
 it('clears a stale create error when the name form is reopened', async () => {
