@@ -8,6 +8,7 @@ import { RestoreScroll } from './components/RestoreScroll';
 import { Chat } from './routes/Chat';
 import { Holdings } from './routes/Holdings';
 import { Watchlist } from './routes/Watchlist';
+import { Lists } from './routes/Lists';
 import { Earnings } from './routes/Earnings';
 import { Knowledge } from './routes/Knowledge';
 import { KnowledgeGraph } from './routes/KnowledgeGraph';
@@ -28,6 +29,7 @@ createRoot(document.getElementById('root')!).render(
             <Route index element={<Chat />} />
             <Route path="holdings" element={<Holdings />} />
             <Route path="watchlist" element={<Watchlist />} />
+            <Route path="lists" element={<Lists />} />
             <Route path="earnings" element={<Earnings />} />
             <Route path="knowledge" element={<Knowledge />} />
             <Route path="knowledge/:symbol" element={<KnowledgeGraph />} />

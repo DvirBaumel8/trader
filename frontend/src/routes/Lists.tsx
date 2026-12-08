@@ -1,0 +1,311 @@
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Button } from '../components/ui/Button';
+import { EditModeToggle } from '../components/ui/EditModeToggle';
+import { inputClasses } from '../components/ui/inputClasses';
+import { ReorderableList } from '../components/ReorderableList';
+import { TickerLink } from '../components/TickerLink';
+import { useKnowledgeSymbols } from '../api/knowledge';
+import { parseTickers, summarize } from '../lib/tickers';
+import { usePersistentState } from '../lib/persistentState';
+import {
+  LISTS_KEY,
+  SMA_PERIODS,
+  addToList,
+  createList,
+  deleteList,
+  removeFromList,
+  renameList,
+  reorderList,
+  useListSma,
+  useTickerLists,
+  type ListSymbol,
+  type SmaRow,
+  type TickerListRow,
+} from '../api/tickerLists';
+
+const pct = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
+const ARROW = { up: '↗', flat: '→', down: '↘' } as const;
+const SLOPE_TONE = { up: 'text-up', flat: 'text-muted', down: 'text-down' } as const;
+
+function SmaItem({ row, hasGraph }: { row: SmaRow; hasGraph: boolean }) {
+  const tone = row.slope ? SLOPE_TONE[row.slope] : 'text-muted';
+  return (
+    <li data-testid={`sma-${row.symbol}`} className="flex items-center gap-3 rounded-lg border border-border px-3 py-2">
+      <TickerLink symbol={row.symbol} hasGraph={hasGraph} className="-my-1 font-medium" />
+      <span className="min-w-0 flex-1 truncate text-sm text-muted">{row.name}</span>
+      <span dir="ltr" className="flex shrink-0 items-center gap-3 text-sm tabular-nums">
+        <span>{row.close.toFixed(2)}</span>
+        <span className={row.distancePct >= 0 ? 'text-up' : 'text-down'}>{pct(row.distancePct)}</span>
+        {row.slope && (
+          <span className={`flex items-center gap-1 ${tone}`}>
+            <span>{ARROW[row.slope]}</span>
+            {row.slopePct !== null && <span className={tone}>{pct(row.slopePct)}</span>}
+          </span>
+        )}
+      </span>
+    </li>
+  );
+}
+
+function Section({ title, rows, knowledge }: { title: string; rows: SmaRow[]; knowledge: { has: (s: string) => boolean } }) {
+  return (
+    <div className="space-y-2">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <ul className="space-y-2">
+        {rows.map((r) => (
+          <SmaItem key={r.symbol} row={r} hasGraph={knowledge.has(r.symbol)} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function Lists() {
+  const queryClient = useQueryClient();
+  const { data: lists, isLoading, isError } = useTickerLists();
+  const [selectedId, setSelectedId] = usePersistentState<string | null>('lists.selected', null, Infinity);
+  const [period, setPeriod] = usePersistentState<number>('lists.smaPeriod', 50, Infinity);
+  const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [nameMode, setNameMode] = useState<'new' | 'rename' | null>(null);
+  const [nameDraft, setNameDraft] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [symbol, setSymbol] = useState('');
+  const [result, setResult] = useState('');
+  const knowledge = useKnowledgeSymbols();
+
+  const selected: TickerListRow | undefined = lists?.find((l) => l.id === selectedId) ?? lists?.[0];
+  const hasItems = !!selected && selected.symbols.length > 0;
+  const sma = useListSma(selected && hasItems ? selected.id : null, period);
+  const refresh = () => queryClient.invalidateQueries({ queryKey: LISTS_KEY });
+
+  const create = useMutation({
+    mutationFn: (name: string) => createList(name),
+    onSuccess: (row) => {
+      setSelectedId(row.id);
+      setNameMode(null);
+      void refresh();
+    },
+  });
+  const rename = useMutation({
+    mutationFn: (name: string) => renameList(selected!.id, name),
+    onSuccess: () => {
+      setNameMode(null);
+      void refresh();
+    },
+  });
+  const del = useMutation({
+    mutationFn: () => deleteList(selected!.id),
+    onSuccess: () => {
+      setConfirmDelete(false);
+      setSelectedId(null);
+      void refresh();
+    },
+    onError: () => setConfirmDelete(false),
+  });
+  const add = useMutation({
+    mutationFn: (symbols: string[]) => addToList(selected!.id, symbols),
+    onMutate: () => setResult(''),
+    onSuccess: (r) => {
+      setSymbol('');
+      setResult(
+        summarize([['נוספו', r.added], ['כבר ברשימה', r.already], ['לא נמצאו', r.notFound], ['הרשימה מלאה', r.full]]),
+      );
+      void refresh();
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (s: string) => removeFromList(selected!.id, s),
+    onSuccess: () => {
+      setConfirming(null);
+      void refresh();
+    },
+    onError: () => setConfirming(null),
+  });
+  const reorder = useMutation({
+    mutationFn: (next: ListSymbol[]) => reorderList(selected!.id, next.map((r) => r.symbol)),
+    onMutate: async (next) => {
+      await queryClient.cancelQueries({ queryKey: LISTS_KEY });
+      const previous = queryClient.getQueryData<TickerListRow[]>(LISTS_KEY);
+      queryClient.setQueryData<TickerListRow[]>(LISTS_KEY, (old) =>
+        old?.map((l) => (l.id === selected!.id ? { ...l, symbols: next } : l)),
+      );
+      return { previous };
+    },
+    onError: (_e, _n, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(LISTS_KEY, ctx.previous);
+    },
+    onSettled: () => void refresh(),
+  });
+
+  const tickers = parseTickers(symbol);
+  const canAdd = tickers.length > 0 && !add.isPending;
+  const openName = (mode: 'new' | 'rename') => {
+    setNameMode(mode);
+    setNameDraft(mode === 'rename' ? (selected?.name ?? '') : '');
+  };
+  const submitName = () => {
+    const name = nameDraft.trim();
+    if (!name) return;
+    if (nameMode === 'new') create.mutate(name);
+    else rename.mutate(name);
+  };
+  const nameError = (nameMode === 'new' ? create.error : rename.error) as Error | null;
+
+  return (
+    <section className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg font-semibold">רשימות</h1>
+        {selected && (
+          <EditModeToggle
+            on={editing}
+            onChange={(next) => {
+              setEditing(next);
+              setConfirming(null);
+            }}
+            noun="רשימה"
+          />
+        )}
+      </div>
+
+      {isLoading && <p className="text-sm text-muted">טוען…</p>}
+      {isError && <p className="text-sm text-down">לא הצלחתי לטעון את הרשימות.</p>}
+
+      <div className="flex flex-wrap items-center gap-2">
+        {selected && (
+          <select
+            aria-label="רשימה"
+            className={inputClasses('md', 'w-auto min-w-0 flex-1')}
+            value={selected.id}
+            onChange={(e) => {
+              setSelectedId(e.target.value);
+              setEditing(false);
+              setConfirmDelete(false);
+              setNameMode(null);
+              setResult('');
+            }}
+          >
+            {lists!.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        )}
+        <Button className="shrink-0 whitespace-nowrap" onClick={() => openName('new')}>רשימה חדשה</Button>
+        {selected && (
+          <>
+            <Button className="shrink-0 whitespace-nowrap" onClick={() => openName('rename')}>שנה שם</Button>
+            {!confirmDelete ? (
+              <Button className="shrink-0 whitespace-nowrap" onClick={() => setConfirmDelete(true)}>מחק רשימה</Button>
+            ) : (
+              <>
+                <Button variant="danger" className="shrink-0 whitespace-nowrap" aria-label="אישור מחיקה" onClick={() => del.mutate()}>
+                  למחוק את {selected.name}?
+                </Button>
+                <Button className="shrink-0 whitespace-nowrap" onClick={() => setConfirmDelete(false)}>ביטול</Button>
+              </>
+            )}
+          </>
+        )}
+      </div>
+      {del.isError && <p className="text-sm text-down">{(del.error as Error).message}</p>}
+
+      {nameMode && (
+        <div className="flex gap-2">
+          <input
+            className={inputClasses('md')}
+            placeholder="שם הרשימה"
+            value={nameDraft}
+            onChange={(e) => setNameDraft(e.target.value)}
+          />
+          <Button variant="accent" className="shrink-0 whitespace-nowrap" disabled={!nameDraft.trim()} onClick={submitName}>
+            {nameMode === 'new' ? 'צור' : 'שמור'}
+          </Button>
+          <Button className="shrink-0 whitespace-nowrap" onClick={() => setNameMode(null)}>ביטול</Button>
+        </div>
+      )}
+      {nameMode && nameError && <p className="text-sm text-down">{nameError.message}</p>}
+
+      {lists && lists.length === 0 && <p className="text-sm text-muted">עוד אין רשימות. צור רשימה ראשונה.</p>}
+
+      {selected && (
+        <>
+          <div className="flex gap-2">
+            <input
+              className={inputClasses('md', 'uppercase placeholder:normal-case')}
+              placeholder="טיקרים — למשל GSIT, LMND NVDA"
+              value={symbol}
+              autoCapitalize="characters"
+              autoCorrect="off"
+              onChange={(e) => setSymbol(e.target.value)}
+            />
+            <Button variant="accent" className="shrink-0 whitespace-nowrap" disabled={!canAdd} onClick={() => add.mutate(tickers)}>
+              הוסף
+            </Button>
+          </div>
+          {result && <p className="text-sm text-muted">{result}</p>}
+          {add.isError && <p className="text-sm text-down">{(add.error as Error).message}</p>}
+
+          {!hasItems && <p className="text-sm text-muted">הוסף טיקרים לרשימה.</p>}
+
+          {hasItems && editing && (
+            <ReorderableList
+              rows={selected.symbols}
+              editing
+              testIdPrefix="list-item"
+              onReorder={(next) => reorder.mutate(next)}
+              renderRow={(h) => (
+                <>
+                  <span className="font-medium">{h.symbol}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm text-muted">{h.name}</span>
+                  {confirming !== h.symbol ? (
+                    <Button className="shrink-0 whitespace-nowrap" onClick={() => setConfirming(h.symbol)}>הסר</Button>
+                  ) : (
+                    <Button variant="danger" className="shrink-0 whitespace-nowrap" aria-label="אישור הסרה" onClick={() => remove.mutate(h.symbol)}>
+                      הסר {h.symbol}
+                    </Button>
+                  )}
+                </>
+              )}
+            />
+          )}
+          {reorder.isError && <p className="text-sm text-down">{(reorder.error as Error).message}</p>}
+          {remove.isError && <p className="text-sm text-down">{(remove.error as Error).message}</p>}
+
+          {hasItems && !editing && (
+            <>
+              <div className="flex gap-2" role="group" aria-label="תקופת SMA">
+                {SMA_PERIODS.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    aria-pressed={p === period}
+                    onClick={() => setPeriod(p)}
+                    className={`rounded-lg border px-3 py-1 text-sm tabular-nums ${
+                      p === period ? 'border-accent/40 bg-accent/10 text-accent' : 'border-border text-muted'
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+              {sma.isLoading && <p className="text-sm text-muted">טוען…</p>}
+              {sma.isError && <p className="text-sm text-down">{(sma.error as Error).message}</p>}
+              {sma.data && (
+                <div className="space-y-4">
+                  <Section title={`מעל SMA ${period} (${sma.data.above.length})`} rows={sma.data.above} knowledge={knowledge} />
+                  <Section title={`מתחת ל-SMA ${period} (${sma.data.below.length})`} rows={sma.data.below} knowledge={knowledge} />
+                  {sma.data.missing.length > 0 && (
+                    <p className="text-xs text-muted">אין נתונים: {sma.data.missing.join(', ')}</p>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

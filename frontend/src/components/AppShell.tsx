@@ -55,6 +55,9 @@ export function AppShell() {
         <NavLink to="/watchlist" className={linkClass}>
           מעקב
         </NavLink>
+        <NavLink to="/lists" className={linkClass}>
+          רשימות
+        </NavLink>
         <NavLink to="/earnings" className={linkClass}>
           דוחות
         </NavLink>

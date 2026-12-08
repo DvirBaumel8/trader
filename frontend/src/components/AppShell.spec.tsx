@@ -12,7 +12,7 @@ vi.mock('../api/client', () => ({
 
 afterEach(cleanup);
 
-it('offers exactly Chat, Holdings, Watch, Earnings and Know', () => {
+it('offers exactly Chat, Holdings, Watch, Lists, Earnings and Know', () => {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={['/']}>
@@ -26,5 +26,5 @@ it('offers exactly Chat, Holdings, Watch, Earnings and Know', () => {
   );
   expect(screen.getByText('chat content')).toBeInTheDocument();
   const links = screen.getAllByRole('link').map((a) => a.textContent);
-  expect(links).toEqual(['צ׳אט', 'החזקות', 'מעקב', 'דוחות', 'ידע']);
+  expect(links).toEqual(['צ׳אט', 'החזקות', 'מעקב', 'רשימות', 'דוחות', 'ידע']);
 });

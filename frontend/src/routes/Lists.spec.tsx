@@ -1,0 +1,176 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Lists } from './Lists';
+
+vi.mock('../api/client', async () => {
+  const actual = await vi.importActual<typeof import('../api/client')>('../api/client');
+  return { ...actual, api: vi.fn() };
+});
+import { api } from '../api/client';
+
+const LISTS = [
+  { id: 'a', name: 'טכנולוגיה', symbols: [{ symbol: 'NVDA', name: 'Nvidia' }, { symbol: 'AMD', name: null }] },
+  { id: 'b', name: 'בנקים', symbols: [{ symbol: 'JPM', name: null }] },
+];
+const sma = (period: number) => ({
+  period,
+  sessionDate: '2026-12-05',
+  above: [
+    { symbol: 'NVDA', name: 'Nvidia', close: 120.5, sma: 115.7, distancePct: 4.1, slope: 'up', slopePct: 1.8 },
+    { symbol: 'AMD', name: null, close: 100, sma: 99.5, distancePct: 0.5, slope: 'flat', slopePct: 0 },
+  ],
+  below: [{ symbol: 'INTC', name: null, close: 30, sma: 33, distancePct: -9.1, slope: 'down', slopePct: -2.3 }],
+  missing: ['NEW'],
+});
+
+const setup = (lists: unknown = LISTS) =>
+  vi.mocked(api).mockImplementation((path: string, opts?: { method?: string }) => {
+    if (path === '/lists' && !opts?.method) return Promise.resolve(lists);
+    if (path.includes('/sma?period=')) return Promise.resolve(sma(Number(path.split('=')[1])));
+    return Promise.resolve({ added: [], already: [], notFound: [], full: [] });
+  });
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  window.localStorage.clear();
+});
+afterEach(cleanup);
+
+const renderIt = () =>
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>
+        <Lists />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+const calls = () => vi.mocked(api).mock.calls.map(([p]) => String(p));
+
+it('shows the first list with above and below sections and counts', async () => {
+  setup();
+  renderIt();
+  expect(await screen.findByText('מעל SMA 50 (2)')).toBeInTheDocument();
+  expect(screen.getByText('מתחת ל-SMA 50 (1)')).toBeInTheDocument();
+  expect(calls()).toContain('/lists/a/sma?period=50');
+  expect(screen.getByText('אין נתונים: NEW')).toBeInTheDocument();
+});
+
+it('renders numbers inside dir=ltr with sign and colour', async () => {
+  setup();
+  renderIt();
+  const row = await screen.findByTestId('sma-NVDA');
+  const dist = within(row).getByText('+4.1%');
+  expect(dist.closest('[dir="ltr"]')).not.toBeNull();
+  expect(dist).toHaveClass('text-up');
+  expect(within(row).getByText('+1.8%')).toHaveClass('text-up');
+  expect(within(row).getByText('120.50').closest('[dir="ltr"]')).not.toBeNull();
+  expect(within(screen.getByTestId('sma-INTC')).getByText('-9.1%')).toHaveClass('text-down');
+  expect(within(screen.getByTestId('sma-AMD')).getByText('→').parentElement).toHaveClass('text-muted');
+});
+
+it('switches lists with the picker', async () => {
+  setup();
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'רשימה' }), 'b');
+  await waitFor(() => expect(calls()).toContain('/lists/b/sma?period=50'));
+  expect(window.localStorage.getItem('lists.selected')).toContain('b');
+});
+
+it('period chip requests that period and is remembered after remount', async () => {
+  setup();
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: '200' }));
+  await waitFor(() => expect(calls()).toContain('/lists/a/sma?period=200'));
+  expect(await screen.findByText('מעל SMA 200 (2)')).toBeInTheDocument();
+  cleanup();
+  vi.mocked(api).mockClear();
+  renderIt();
+  expect(await screen.findByText('מעל SMA 200 (2)')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '200' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+it('delete asks in the page and calls DELETE only after confirm', async () => {
+  setup();
+  const confirmSpy = vi.spyOn(window, 'confirm');
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: 'מחק רשימה' }));
+  expect(vi.mocked(api).mock.calls.some(([, o]) => (o as { method?: string } | undefined)?.method === 'DELETE')).toBe(false);
+  await userEvent.click(screen.getByRole('button', { name: 'אישור מחיקה' }));
+  await waitFor(() => expect(api).toHaveBeenCalledWith('/lists/a', { method: 'DELETE' }));
+  expect(confirmSpy).not.toHaveBeenCalled();
+});
+
+it('creates a list', async () => {
+  setup();
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: 'רשימה חדשה' }));
+  await userEvent.type(screen.getByPlaceholderText('שם הרשימה'), 'אנרגיה');
+  await userEvent.click(screen.getByRole('button', { name: 'צור' }));
+  await waitFor(() =>
+    expect(api).toHaveBeenCalledWith('/lists', { method: 'POST', body: JSON.stringify({ name: 'אנרגיה' }) }),
+  );
+});
+
+it('renames a list', async () => {
+  setup();
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: 'שנה שם' }));
+  const box = screen.getByPlaceholderText('שם הרשימה');
+  await userEvent.clear(box);
+  await userEvent.type(box, 'חדש');
+  await userEvent.click(screen.getByRole('button', { name: 'שמור' }));
+  await waitFor(() =>
+    expect(api).toHaveBeenCalledWith('/lists/a', { method: 'PATCH', body: JSON.stringify({ name: 'חדש' }) }),
+  );
+});
+
+it('adds tickers to the selected list and summarises', async () => {
+  vi.mocked(api).mockImplementation((path: string, opts?: { method?: string }) => {
+    if (opts?.method === 'POST') return Promise.resolve({ added: ['GSIT'], already: ['NVDA'], notFound: ['XYZ'], full: [] });
+    if (path.includes('/sma?')) return Promise.resolve(sma(50));
+    return Promise.resolve(LISTS);
+  });
+  renderIt();
+  const box = await screen.findByPlaceholderText('טיקרים — למשל GSIT, LMND NVDA');
+  await userEvent.type(box, 'gsit nvda xyz');
+  await userEvent.click(screen.getByRole('button', { name: 'הוסף' }));
+  await waitFor(() =>
+    expect(api).toHaveBeenCalledWith('/lists/a/items', {
+      method: 'POST',
+      body: JSON.stringify({ symbols: ['gsit', 'nvda', 'xyz'] }),
+    }),
+  );
+  expect(await screen.findByText('נוספו: GSIT · כבר ברשימה: NVDA · לא נמצאו: XYZ')).toBeInTheDocument();
+});
+
+it('shows the empty states', async () => {
+  setup([]);
+  renderIt();
+  expect(await screen.findByText('עוד אין רשימות. צור רשימה ראשונה.')).toBeInTheDocument();
+  cleanup();
+  setup([{ id: 'e', name: 'ריקה', symbols: [] }]);
+  renderIt();
+  expect(await screen.findByText('הוסף טיקרים לרשימה.')).toBeInTheDocument();
+  expect(calls().some((p) => p.includes('/lists/e/sma'))).toBe(false);
+});
+
+it('removes a ticker in edit mode after a second tap', async () => {
+  setup();
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימה' }));
+  expect(screen.getByRole('button', { name: 'שינוי סדר NVDA' })).toBeInTheDocument();
+  await userEvent.click(screen.getAllByRole('button', { name: 'הסר' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'אישור הסרה' }));
+  await waitFor(() => expect(api).toHaveBeenCalledWith('/lists/a/items/NVDA', { method: 'DELETE' }));
+});
