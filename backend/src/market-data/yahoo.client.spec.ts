@@ -25,10 +25,35 @@ describe('YahooClient.lookup', () => {
     expect(await clientWith({ quote: async () => ({}) }).lookup('ZZZZ')).toBeNull();
   });
 
-  it('throws on provider failure', async () => {
+  const quoteFails = {
+    quote: async () => {
+      throw new Error('429');
+    },
+  };
+
+  it('falls back to the chart when the quote service fails (e.g. blocked from a cloud host)', async () => {
     const client = clientWith({
-      quote: async () => {
-        throw new Error('429');
+      ...quoteFails,
+      chart: async () => ({ meta: { symbol: 'APLP.TA', longName: 'Apollo Power Ltd.' }, quotes: [{ close: 145.7 }] }),
+    });
+    expect(await client.lookup('aplp.ta')).toEqual({ symbol: 'APLP.TA', name: 'Apollo Power Ltd.' });
+  });
+
+  it('returns null when the quote fails and the chart has no such symbol', async () => {
+    const client = clientWith({
+      ...quoteFails,
+      chart: async () => {
+        throw new Error('No data found, symbol may be delisted');
+      },
+    });
+    expect(await client.lookup('ZZZZ.TA')).toBeNull();
+  });
+
+  it('throws the provider failure when the chart fails too', async () => {
+    const client = clientWith({
+      ...quoteFails,
+      chart: async () => {
+        throw new Error('503');
       },
     });
     await expect(client.lookup('NVDA')).rejects.toThrow('429');

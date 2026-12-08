@@ -99,10 +99,33 @@ export class YahooClient {
 
   /** null when Yahoo has no such symbol. Throws on provider failure. */
   async lookup(symbol: string): Promise<TickerInfo | null> {
-    // An unknown ticker resolves to undefined here rather than throwing.
-    const q = (await this.yf.quote(symbol)) as QuoteLike | undefined;
+    let q: QuoteLike | undefined;
+    try {
+      // An unknown ticker resolves to undefined here rather than throwing.
+      q = (await this.yf.quote(symbol)) as QuoteLike | undefined;
+    } catch (quoteError) {
+      // Yahoo's quote service needs a cookie/crumb and is often refused from
+      // cloud hosts (Render); the chart service is not, and its meta carries
+      // the symbol and name.
+      return this.lookupByChart(symbol, quoteError);
+    }
     if (!q || typeof q.symbol !== 'string' || q.symbol === '') return null;
     return { symbol: q.symbol.toUpperCase(), name: q.longName ?? q.shortName ?? null };
+  }
+
+  private async lookupByChart(symbol: string, quoteError: unknown): Promise<TickerInfo | null> {
+    try {
+      const r = (await this.yf.chart(symbol, {
+        period1: new Date(Date.now() - 14 * 86_400_000),
+        interval: '1d',
+      })) as { meta?: { symbol?: string; longName?: string; shortName?: string }; quotes?: unknown[] } | undefined;
+      const sym = r?.meta?.symbol;
+      if (!sym || !r?.quotes?.length) return null;
+      return { symbol: sym.toUpperCase(), name: r.meta?.longName ?? r.meta?.shortName ?? null };
+    } catch (chartError) {
+      if (chartError instanceof Error && /no data found|delisted|not found/i.test(chartError.message)) return null;
+      throw quoteError;
+    }
   }
 
   /**
