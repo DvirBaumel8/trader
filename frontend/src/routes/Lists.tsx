@@ -379,7 +379,7 @@ export function Lists() {
                 ))}
               </div>
               <p className="text-xs text-muted">
-                מרחק מהקו: כמה המחיר רחוק מ-SMA {period}. כיוון הקו: האם ה-SMA עצמו עולה ↗, שטוח → או יורד ↘ ב-10 ימי המסחר האחרונים.
+                מרחק מהקו: כמה המחיר רחוק מ-SMA {period}. כיוון הקו: האם ה-SMA עצמו עולה ↗, שטוח → או יורד ↘ ב-20 ימי המסחר האחרונים (שינוי של פחות מ-1% נחשב שטוח).
               </p>
               {sma.isLoading && <p className="text-sm text-muted">טוען…</p>}
               {sma.isError && <p className="text-sm text-down">{(sma.error as Error).message}</p>}

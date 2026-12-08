@@ -6,8 +6,8 @@ export const SMA_PERIODS = [20, 50, 100, 150, 200] as const;
 export type SmaPeriod = (typeof SMA_PERIODS)[number];
 export type Slope = 'up' | 'flat' | 'down';
 
-const SLOPE_SESSIONS = 10;
-const SLOPE_THRESHOLD_PCT = 0.3;
+const SLOPE_SESSIONS = 20;
+const SLOPE_THRESHOLD_PCT = 1;
 
 const round1 = (n: number): number => Math.round(n * 10) / 10 || 0;
 
@@ -28,7 +28,7 @@ export function smaAt(closes: number[], period: number, index: number): number |
   return sum / period;
 }
 
-/** SMA direction: change of the SMA over the last 10 sessions. */
+/** SMA direction: change of the SMA over the last 20 sessions (about a month); within ±1% is flat. */
 export function slopeOf(
   closes: number[],
   period: number,

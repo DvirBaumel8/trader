@@ -95,10 +95,10 @@ list, matching the watchlist limit.
 - `SMA_n(t)` = mean of the `n` closes ending at session `t`. A ticker with
   fewer than `n` closes shows `—` for that SMA and is never reported as
   crossing it.
-- Direction of an SMA (owner's request, 8 Dec): `slopePct` = change of
-  `SMA_n` over the last 10 sessions, `(SMA_n(t) - SMA_n(t-10)) / SMA_n(t-10)`.
-  `up` when above +0.3%, `down` when below -0.3%, otherwise `flat`. Too
-  little history for `t-10`: no direction.
+- Direction of an SMA (owner's request, 8 Dec; retuned the same night after
+  TSLA's SMA 150 showed "up" at +0.31% while flat on the chart): `slopePct`
+  = change of `SMA_n` over the last 20 sessions. `up` above +1%, `down`
+  below -1%, otherwise `flat`. Too little history for `t-20`: no direction.
 - Crossed above at session `t`: `close(t-1) <= SMA_n(t-1)` and
   `close(t) > SMA_n(t)`. Crossed below: `close(t-1) >= SMA_n(t-1)` and
   `close(t) < SMA_n(t)`.

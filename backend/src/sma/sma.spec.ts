@@ -15,18 +15,26 @@ describe('smaAt', () => {
 
 describe('slopeOf', () => {
   it('is up for a steadily rising series', () => {
-    const closes = Array.from({ length: 30 }, (_, i) => 100 * 1.01 ** i);
+    const closes = Array.from({ length: 40 }, (_, i) => 100 * 1.01 ** i);
     expect(slopeOf(closes, 20).slope).toBe('up');
   });
   it('is flat with 0 pct for constant closes', () => {
-    expect(slopeOf(flat(30), 20)).toEqual({ slope: 'flat', slopePct: 0 });
+    expect(slopeOf(flat(40), 20)).toEqual({ slope: 'flat', slopePct: 0 });
   });
   it('is down for a falling series', () => {
-    const closes = Array.from({ length: 30 }, (_, i) => 100 * 0.99 ** i);
+    const closes = Array.from({ length: 40 }, (_, i) => 100 * 0.99 ** i);
     expect(slopeOf(closes, 20).slope).toBe('down');
   });
-  it('is null when fewer than period + 10 closes', () => {
-    expect(slopeOf(flat(25), 20)).toEqual({ slope: null, slopePct: null });
+  it('is null when fewer than period + 20 closes', () => {
+    expect(slopeOf(flat(39), 20)).toEqual({ slope: null, slopePct: null });
+  });
+  it('calls a long line that moved less than 1% in 20 sessions flat (TSLA SMA 150, Dec 2026: +0.47%)', () => {
+    // 150 flat closes, then a gentle drift: the SMA moves ~0.5% over the last 20 sessions.
+    const closes = [...flat(150), ...Array.from({ length: 20 }, (_, i) => 100 + (i + 1) * 0.35)];
+    const r = slopeOf(closes, 150);
+    expect(r.slopePct).toBeGreaterThan(0.3);
+    expect(r.slopePct).toBeLessThan(1);
+    expect(r.slope).toBe('flat');
   });
 });
 
