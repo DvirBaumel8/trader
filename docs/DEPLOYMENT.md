@@ -162,11 +162,12 @@ The morning message goes out through CallMeBot, a free WhatsApp gateway.
 1. The owner activates CallMeBot on his own WhatsApp (instructions at
    callmebot.com); it replies with an API key.
 2. He runs `scripts/set-callmebot.sh` in a terminal. It asks for the number,
-   the key and the greeting name without echoing them, and PUTs them to Render
+   the key and the greeting name. The number and the key are hidden as he
+   types (the name stays visible). It PUTs them to Render
    as `CALLMEBOT_PHONE`, `CALLMEBOT_APIKEY` and `ALERT_NAME` (it needs
    `RENDER_API_KEY` in `~/.config/trader-host/render.env`). Nothing is printed
    or saved locally, and no value is ever committed.
-3. Render restarts the service with the new variables.
+3. The script then starts a deploy; the new values apply when it is live (a couple of minutes).
 
 ## 6. Move the real data
 

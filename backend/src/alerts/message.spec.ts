@@ -28,9 +28,9 @@ describe('buildMessage', () => {
       { list: 'Empty', items: [] },
       { list: 'Other', items: [{ symbol: 'KO', crosses: [up(200, null, 2)] }] },
     ];
-    expect(buildMessage('Dvir', '2026-12-07', lists, ['X', 'Y'])).toEqual([
+    expect(buildMessage('Alex', '2026-12-07', lists, ['X', 'Y'])).toEqual([
       [
-        'Good morning Dvir 👋 Crossings on Mon 7 Dec:',
+        'Good morning Alex 👋 Crossings on Mon 7 Dec:',
         '',
         'Tech',
         'AAPL ⬆️ crossed above SMA 50 (rising, +1.2%), SMA 150 (flat, +0.4%)',
@@ -45,11 +45,11 @@ describe('buildMessage', () => {
   });
 
   it('says nothing crossed', () => {
-    expect(buildMessage('Dvir', '2026-12-07', [], [])).toEqual([
-      'Good morning Dvir, no crossings on Mon 7 Dec.',
+    expect(buildMessage('Alex', '2026-12-07', [], [])).toEqual([
+      'Good morning Alex, no crossings on Mon 7 Dec.',
     ]);
-    expect(buildMessage('Dvir', '2026-12-07', [{ list: 'A', items: [] }], ['Z'])).toEqual([
-      'Good morning Dvir, no crossings on Mon 7 Dec.\n\nCould not load: Z',
+    expect(buildMessage('Alex', '2026-12-07', [{ list: 'A', items: [] }], ['Z'])).toEqual([
+      'Good morning Alex, no crossings on Mon 7 Dec.\n\nCould not load: Z',
     ]);
   });
 
@@ -58,7 +58,7 @@ describe('buildMessage', () => {
       symbol: `SYM${i}`,
       crosses: [up(50, 'up', 1.2), up(150, 'flat', 0.4)],
     }));
-    const parts = buildMessage('Dvir', '2026-12-07', [{ list: 'Big', items }], ['Q']);
+    const parts = buildMessage('Alex', '2026-12-07', [{ list: 'Big', items }], ['Q']);
     expect(parts.length).toBeGreaterThan(1);
     const all = parts.join('\n');
     for (const p of parts) {
@@ -78,5 +78,18 @@ describe('buildMessage', () => {
     ];
     const [msg] = buildMessage('D', '2026-12-07', lists, []);
     expect(msg).toContain('ZZ ⬆️ crossed above SMA 50 (rising, +1.2%)\nZZ ⬇️ fell below SMA 20 (falling, -0.5%)');
+  });
+
+  it('keeps every part within 1000 characters when hundreds of symbols fail', () => {
+    const failed = Array.from({ length: 400 }, (_, i) => `S${String(i).padStart(4, '0')}`.slice(0, 5).replace(/^S/, 'A'));
+    const parts = buildMessage('Alex', '2026-12-07', [], failed);
+    for (const p of parts) {
+      expect(p.length).toBeLessThanOrEqual(1000);
+      for (const line of p.split('\n').filter((l) => l.includes('Could not load'))) {
+        expect(line.startsWith('Could not load: ')).toBe(true);
+      }
+    }
+    const all = parts.join('\n');
+    for (const s of failed) expect(all).toContain(s);
   });
 });

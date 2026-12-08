@@ -96,6 +96,16 @@ it('period chip requests that period and is remembered after remount', async () 
   expect(screen.getByRole('button', { name: '200' })).toHaveAttribute('aria-pressed', 'true');
 });
 
+it('falls back to 50 when the remembered period is not a known one', async () => {
+  window.localStorage.setItem('lists.smaPeriod', '30');
+  setup();
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  expect(calls()).toContain('/lists/a/sma?period=50');
+  expect(calls().some((c) => c.includes('period=30'))).toBe(false);
+  expect(screen.getByRole('button', { name: '50' })).toHaveAttribute('aria-pressed', 'true');
+});
+
 it('delete asks in the page and calls DELETE only after confirm', async () => {
   setup();
   const confirmSpy = vi.spyOn(window, 'confirm');

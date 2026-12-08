@@ -66,7 +66,8 @@ export function Lists() {
   const queryClient = useQueryClient();
   const { data: lists, isLoading, isError } = useTickerLists();
   const [selectedId, setSelectedId] = usePersistentState<string | null>('lists.selected', null, Infinity);
-  const [period, setPeriod] = usePersistentState<number>('lists.smaPeriod', 50, Infinity);
+  const [storedPeriod, setPeriod] = usePersistentState<number>('lists.smaPeriod', 50, Infinity);
+  const period = (SMA_PERIODS as readonly number[]).includes(storedPeriod) ? storedPeriod : 50;
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [nameMode, setNameMode] = useState<'new' | 'rename' | null>(null);

@@ -82,6 +82,18 @@ export function buildMessage(
     lines.push(`Good morning ${name} 👋 Crossings on ${date}:`);
     for (const b of blocks) lines.push('', ...b);
   }
-  if (failed.length) lines.push('', `Could not load: ${failed.join(', ')}`);
+  if (failed.length) {
+    lines.push('');
+    const prefix = 'Could not load: ';
+    let cur: string[] = [];
+    for (const sym of failed) {
+      if (cur.length && prefix.length + cur.join(', ').length + 2 + sym.length > 900) {
+        lines.push(prefix + cur.join(', '));
+        cur = [];
+      }
+      cur.push(sym);
+    }
+    lines.push(prefix + cur.join(', '));
+  }
   return split(lines);
 }

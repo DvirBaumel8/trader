@@ -61,7 +61,7 @@ function make(opts: {
     allForUser: async () => opts.lists ?? [{ id: '1', name: 'Tech', symbols: [{ symbol: 'AAA', name: null }] }],
   };
   const users = { ensureDefaultUser: async () => ({ id: 'u1' }) };
-  const env = opts.env ?? { CALLMEBOT_PHONE: '1', CALLMEBOT_APIKEY: 'k', ALERT_NAME: 'Dvir' };
+  const env = opts.env ?? { CALLMEBOT_PHONE: '1', CALLMEBOT_APIKEY: 'k', ALERT_NAME: 'Alex' };
   for (const k of ['CALLMEBOT_PHONE', 'CALLMEBOT_APIKEY', 'ALERT_NAME']) {
     if (env[k] === undefined) delete process.env[k];
     else process.env[k] = env[k];
@@ -79,7 +79,7 @@ describe('AlertsService.run', () => {
     const { svc, repo, sent } = make();
     expect(await svc.run(MON_1030)).toEqual({ result: 'sent', sessionDate: SESSION });
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toContain('Good morning Dvir 👋 Crossings on Fri 4 Dec:');
+    expect(sent[0]).toContain('Good morning Alex 👋 Crossings on Fri 4 Dec:');
     expect(sent[0]).toContain('AAA ⬆️ crossed above SMA 20');
     expect(repo.rows.get(SESSION)?.status).toBe('sent');
   });
@@ -151,7 +151,7 @@ describe('AlertsService.run', () => {
   });
 
   it('fails when callmebot is not configured, without leaking', async () => {
-    const { svc, sent, repo } = make({ env: { ALERT_NAME: 'Dvir' } });
+    const { svc, sent, repo } = make({ env: { ALERT_NAME: 'Alex' } });
     expect((await svc.run(MON_1030)).result).toBe('failed');
     expect(sent).toHaveLength(0);
     expect(repo.rows.get(SESSION)?.detail).toBe('callmebot not configured');
