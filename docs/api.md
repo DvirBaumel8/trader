@@ -12,7 +12,7 @@ exists, what is public, what writes, and how to authenticate.
 ## Authentication
 
 Every route needs a bearer token except those marked `@Public()`: the
-`/auth/*` routes below, `GET /health` and `GET /health/ping`.
+`/auth/*` routes below, `GET /health`, `GET /health/ping` and `POST /alerts/sma/run` (guarded by `x-cron-token` instead).
 
 ```
 POST /auth/login  { "password": "..." }  ->  { "accessToken": "...", "user": { ... } }
@@ -51,7 +51,7 @@ on the signed-in user.
 | `POST /auth/signin` | `{ email, password }` -> session. |
 | `POST /auth/google` | `{ idToken }` -> session. |
 | `GET /health` | `{ status, database, userId }`; checks the database. |
-| `GET /health/ping` | Public and deliberately DB-free — the keep-warm pinger hits it every 5 minutes. Returns `{ status, version }`, where `version` is the first 7 characters of the deployed commit (`RENDER_GIT_COMMIT`), or `null` locally. |
+| `GET /health/ping` | Public and deliberately DB-free; Render's health check uses it. Nothing pings it to keep the service awake (the morning alert call wakes it). Returns `{ status, version }`, where `version` is the first 7 characters of the deployed commit (`RENDER_GIT_COMMIT`), or `null` locally. |
 
 ### Holdings — `holdings/`
 
@@ -93,6 +93,31 @@ A node is `{ id, title, text, type?, asOf?, question?, sources? }`; an edge is `
 | Route | Notes |
 |---|---|
 | `GET /earnings/week` | `{ weekStart, weekEnd, today, days, upcoming }`. `days` is always five entries (Mon-Fri, America/New_York; the coming week on Sat/Sun), each `{ date, entries: [{ symbol, source: 'holding'\|'watchlist', timing: 'before_open'\|'during'\|'after_close'\|'unknown', estimated }] }`. `upcoming` is `[{ symbol, source, date, daysUntil, estimated }]`, soonest first, undated last. A symbol can appear twice in one week (a past report and the next one). |
+
+### Lists — `ticker-lists/`
+
+Named ticker lists per user (up to 20 lists, 50 tickers each), with a
+simple-moving-average view. Ids are UUIDs; a malformed or foreign id is a 404
+`הרשימה לא נמצאה`. A list name is 1 to 40 characters (trimmed), unique per user
+(409 on a duplicate).
+
+| Route | Notes |
+|---|---|
+| `GET /lists` | `[{ id, name, symbols: [{ symbol, name }] }]` in the user's saved order. |
+| `POST /lists` | `{ name }` -> `{ id, name, symbols: [] }`; 400 past 20 lists, 409 on a duplicate name. |
+| `PUT /lists/order` | `{ ids: string[] }` (1 to 100) -> `[{ id, name }]`. Listed lists take the first positions; the rest follow in their old order. 400 for an unknown id. |
+| `PATCH /lists/:id` | `{ name }` -> `{ id, name }`; 404 or 409 as above. |
+| `DELETE /lists/:id` | `{ ok: true }`; removes its items too. |
+| `POST /lists/:id/items` | Bulk add: `{ symbols: string[] }` (1 to 50) -> `{ added, already, notFound, full }`. Same normalisation as holdings; `full` lists symbols that did not fit under the 50-ticker limit. |
+| `PUT /lists/:id/items/order` | `{ symbols: string[] }` -> the list's symbols; same semantics as `PUT /holdings/order`. |
+| `DELETE /lists/:id/items/:symbol` | `{ ok: true }`; 404 `X לא ברשימה` when not in the list. |
+| `GET /lists/:id/sma?period=` | `period` is one of 20, 50, 100, 150, 200 (else 400 `תקופת SMA לא נתמכת`). -> `{ period, sessionDate, above, below, missing }`. `above` and `below` are `[{ symbol, name, close, sma, distancePct, slope, slopePct }]` (above or below the SMA of daily closes), each sorted by the largest distance first; `slope` is null when it cannot be computed. `missing` lists symbols without data for the latest session (`sessionDate`, the newest ET session seen) or with too few bars. |
+
+### Alerts — `alerts/`
+
+| Route | Notes |
+|---|---|
+| `POST /alerts/sma/run` | Public (no bearer token) but guarded by the `x-cron-token` header, compared with `CRON_TOKEN` in constant time; a missing or wrong token, or an unset `CRON_TOKEN`, is 401. Called on weekdays by the Cloudflare Worker (`keepalive/`). Outside 10:15-10:59 Israel time it returns `{ result: 'skipped' }` and does nothing. Otherwise it sends at most one WhatsApp message (CallMeBot) per US session: `{ result, sessionDate? }` where `result` is `skipped`, `already-sent` (this session was already handled), `sent`, `failed` (the send or data load failed; a later call in the window retries) or `empty` (nothing to report, no message sent). Status 200 in every case. |
 
 ### Market — `market/`
 

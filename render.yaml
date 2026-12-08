@@ -6,15 +6,14 @@
 # database is therefore NOT declared here — DATABASE_URL is set by hand
 # (see docs/DEPLOYMENT.md).
 #
-# Free web services sleep after roughly 15 minutes idle. See
-# docs/DEPLOYMENT.md for the keep-warm ping that prevents that in practice.
+# Free web services sleep after roughly 15 minutes idle; the morning alert
+# call (docs/DEPLOYMENT.md, section 5) wakes it.
 #
 # healthCheckPath is /health/ping, not /health: the global auth guard (Task
 # 2) protects /health, so Render's own check would get a 401 and roll back
 # every deploy. /health/ping is exempt from that guard (it's @Public()) and
-# is also DB-free, for the same reason the UptimeRobot keep-warm ping
-# (docs/DEPLOYMENT.md) targets it instead of /health — a check that touched
-# Postgres would keep re-waking Neon on every poll.
+# is also DB-free: a check that touched Postgres would keep re-waking Neon on
+# every poll.
 
 services:
   - type: web
@@ -56,4 +55,16 @@ services:
         sync: false
       # Optional: without it the Fundamentals table shows `—` for expectations.
       - key: ALPHAVANTAGE_API_KEY
+        sync: false
+      # Shared secret for POST /alerts/sma/run; the Cloudflare Worker sends it.
+      - key: CRON_TOKEN
+        sync: false
+      # WhatsApp number (with country code) that receives the morning SMA message.
+      - key: CALLMEBOT_PHONE
+        sync: false
+      # CallMeBot API key for that number.
+      - key: CALLMEBOT_APIKEY
+        sync: false
+      # Name used in the morning message greeting.
+      - key: ALERT_NAME
         sync: false

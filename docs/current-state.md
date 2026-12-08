@@ -2,9 +2,9 @@
 
 > Read this when you need to know what is true now before planning, resuming, deploying, or testing work.
 
-**Last verified:** 2026-10-28 against `backend/src/assistant/router.ts`,
+**Last verified:** 2026-12-08 against `backend/src/assistant/router.ts`,
 `backend/src/assistant/assistant.service.ts`, `backend/src/holdings/`,
-`backend/src/watchlist/`, `backend/src/database/data-source.ts`,
+`backend/src/watchlist/`, `backend/src/ticker-lists/`, `backend/src/alerts/`, `keepalive/`, `backend/src/database/data-source.ts`,
 `frontend/src/routes/`, `.github/workflows/`, `package.json`,
 `backend/package.json`, `render.yaml`, and `docs/DEPLOYMENT.md`.
 
@@ -15,7 +15,7 @@ documents for decisions, implementation detail, and history.
 
 Trader remembers what the owner holds (symbols only; always long) and watches
 (symbol), never his numbers. The only in-product AI is a free Gemini model
-that routes chat messages. Four screens with a tab bar under the header,
+that routes chat messages. Several screens with a tab bar under the header,
 plus Login:
 
 - **Chat** (`/`, home). One input box; the reply to the message just sent
@@ -29,6 +29,10 @@ plus Login:
   on the device) adds ATR% and today's move columns from `/api/market/moves`;
   the move is coloured only when it is bigger than the ATR.
 - **Watchlist** (`/watchlist`). Symbols only; bulk add like Holdings, drag to reorder, and remove (limit 50). Has the same `Show ATR` columns.
+- **Lists** (`/lists`, tab רשימות). Named ticker lists (up to 20 lists, 50 tickers
+  each): create, rename, delete, reorder, bulk add, drag to reorder tickers.
+  A list opens an SMA view (periods 20, 50, 100, 150, 200 on daily closes):
+  tickers above and below the average, by distance, with slope and the close.
 - **Earnings** (`/earnings`). This week's (Mon-Fri) reports for holdings and
   watchlist as a five-column calendar: timing icon, holding/watchlist mark,
   `~` when the date is an estimate. A Both/Holdings/Watchlist filter, and a
@@ -66,6 +70,16 @@ holdings and watchlist symbols (`backend/src/assistant/prompt.ts`).
 
 The old journal, transaction, stop, ranking and brief tables and the unused
 watchlist columns stay in the database, unread.
+
+## Morning WhatsApp
+
+On weekdays around 10:30 Israel time (window 10:15-10:59) the Cloudflare Worker
+in `keepalive/` calls `POST /alerts/sma/run`; the API sends one English
+WhatsApp message through CallMeBot, grouped by list, with the tickers that
+crossed their SMA. It is sent once per US session (`sma_alert_runs`); a failed
+send is retried by the next call in the window. Needs `CRON_TOKEN`,
+`CALLMEBOT_PHONE`, `CALLMEBOT_APIKEY` and `ALERT_NAME` on Render (see
+[deployment](DEPLOYMENT.md)).
 
 ## Operating facts
 

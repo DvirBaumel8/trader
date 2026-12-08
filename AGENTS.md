@@ -155,6 +155,9 @@ backend/src/
   llm/           the only AI SDK client (Gemini), used for chat routing
   holdings/      symbols per user (always long)
   watchlist/     symbols per user
+  ticker-lists/  named ticker lists per user and their SMA view (GET /lists/:id/sma)
+  sma/           pure SMA maths (sma.ts) and the daily-closes loader (sma-bars.service.ts)
+  alerts/        morning SMA WhatsApp: job (alerts.service.ts), x-cron-token route, CallMeBot client
   market-data/   Yahoo client: ticker lookup and next earnings (rest parked in backend/lib/market-data)
   instruments/   ticker validation and persistence
   users/, auth/  request identity and authentication
@@ -163,7 +166,7 @@ frontend/src/
   api/           API client
   components/    shared display primitives and feature components
   lib/           display-only pure helpers
-  routes/        Chat, Holdings, Watchlist, Login
+  routes/        Chat, Holdings, Watchlist, Lists, Login
 ```
 
 `assistant/router.ts` is pure and table-tested; keep it free of I/O.
