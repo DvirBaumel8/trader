@@ -30,7 +30,7 @@ const ARROW = { up: '↗', flat: '→', down: '↘' } as const;
 const SLOPE_TONE = { up: 'text-up', flat: 'text-muted', down: 'text-down' } as const;
 
 /** Ticker | price | distance from the line | the line's 10-day direction. */
-const GRID = 'grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_5.5rem] items-center gap-2';
+const GRID = 'grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_3.5rem] items-center gap-2';
 
 function SmaItem({ row, hasGraph }: { row: SmaRow; hasGraph: boolean }) {
   const tone = row.slope ? SLOPE_TONE[row.slope] : 'text-muted';
@@ -42,7 +42,7 @@ function SmaItem({ row, hasGraph }: { row: SmaRow; hasGraph: boolean }) {
         {pct(row.distancePct)}
       </span>
       <span dir="ltr" className={`text-end tabular-nums ${tone}`}>
-        {row.slope ? `${ARROW[row.slope]} ${row.slopePct !== null ? pct(row.slopePct) : ''}` : '—'}
+        {row.slope ? ARROW[row.slope] : '—'}
       </span>
     </li>
   );
@@ -301,7 +301,7 @@ export function Lists() {
                 ))}
               </div>
               <p className="text-xs text-muted">
-                מרחק מהקו: כמה המחיר רחוק מ-SMA {period}. כיוון הקו: כמה ה-SMA עצמו עלה או ירד ב-10 ימי המסחר האחרונים.
+                מרחק מהקו: כמה המחיר רחוק מ-SMA {period}. כיוון הקו: האם ה-SMA עצמו עולה ↗, שטוח → או יורד ↘ ב-10 ימי המסחר האחרונים.
               </p>
               {sma.isLoading && <p className="text-sm text-muted">טוען…</p>}
               {sma.isError && <p className="text-sm text-down">{(sma.error as Error).message}</p>}
