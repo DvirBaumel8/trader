@@ -88,10 +88,9 @@ watchlist columns stay in the database, unread.
   reset work against it. Use `trader_test` for backend verification and the
   disposable `trader_e2e` database for browser runs; production data is kept in
   Neon. See [deployment](DEPLOYMENT.md) for environment and migration detail.
-- Temporary: Render is suspended (account-level) until 1 November. Until then
-  the API runs on the owner's Mac mini behind a Cloudflare quick tunnel, and
-  the repository variable `VITE_API_BASE_URL` points at the tunnel. When
-  Render returns, deploy and verify it before pointing the frontend back.
+- The API runs on Render again (8 Dec 2026); the Mac mini host and its tunnel
+  are stopped and disabled. The repository is public so Render can clone it:
+  never commit a key, a graph's content or personal data.
 
 ## Active checkpoints
 
