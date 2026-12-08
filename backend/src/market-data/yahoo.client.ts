@@ -1,4 +1,4 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import YahooFinance from 'yahoo-finance2';
 import { etDate } from '../earnings/week.js';
 
@@ -109,11 +109,15 @@ export class YahooClient {
       // the symbol and name.
       return this.lookupByChart(symbol, quoteError);
     }
-    if (!q || typeof q.symbol !== 'string' || q.symbol === '') return null;
+    // From a cloud host the quote service can also answer empty instead of
+    // failing; the chart is the second opinion before calling it unknown.
+    if (!q || typeof q.symbol !== 'string' || q.symbol === '') return this.lookupByChart(symbol, null);
     return { symbol: q.symbol.toUpperCase(), name: q.longName ?? q.shortName ?? null };
   }
 
-  private async lookupByChart(symbol: string, quoteError: unknown): Promise<TickerInfo | null> {
+  private async lookupByChart(symbol: string, quoteError: unknown | null): Promise<TickerInfo | null> {
+    const why = quoteError instanceof Error ? quoteError.message.slice(0, 80) : 'empty answer';
+    new Logger('YahooClient').warn(`lookup ${symbol}: quote ${why}; trying chart`);
     try {
       const r = (await this.yf.chart(symbol, {
         period1: new Date(Date.now() - 14 * 86_400_000),
@@ -124,7 +128,7 @@ export class YahooClient {
       return { symbol: sym.toUpperCase(), name: r.meta?.longName ?? r.meta?.shortName ?? null };
     } catch (chartError) {
       if (chartError instanceof Error && /no data found|delisted|not found/i.test(chartError.message)) return null;
-      throw quoteError;
+      throw quoteError ?? chartError;
     }
   }
 

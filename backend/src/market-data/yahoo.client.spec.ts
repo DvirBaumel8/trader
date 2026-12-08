@@ -20,9 +20,23 @@ describe('YahooClient.lookup', () => {
     expect(await none.lookup('AAPL')).toEqual({ symbol: 'AAPL', name: null });
   });
 
-  it('returns null when Yahoo has no such symbol', async () => {
-    expect(await clientWith({ quote: async () => undefined }).lookup('ZZZZ')).toBeNull();
-    expect(await clientWith({ quote: async () => ({}) }).lookup('ZZZZ')).toBeNull();
+  const noChart = {
+    chart: async () => {
+      throw new Error('No data found, symbol may be delisted');
+    },
+  };
+
+  it('returns null when neither the quote nor the chart knows the symbol', async () => {
+    expect(await clientWith({ quote: async () => undefined, ...noChart }).lookup('ZZZZ')).toBeNull();
+    expect(await clientWith({ quote: async () => ({}), ...noChart }).lookup('ZZZZ')).toBeNull();
+  });
+
+  it('asks the chart when the quote service answers empty (cloud host)', async () => {
+    const client = clientWith({
+      quote: async () => undefined,
+      chart: async () => ({ meta: { symbol: 'MELI', longName: 'MercadoLibre, Inc.' }, quotes: [{ close: 2000 }] }),
+    });
+    expect(await client.lookup('MELI')).toEqual({ symbol: 'MELI', name: 'MercadoLibre, Inc.' });
   });
 
   const quoteFails = {
