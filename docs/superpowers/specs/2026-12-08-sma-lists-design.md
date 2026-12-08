@@ -1,6 +1,6 @@
 # Lists with moving averages, and a morning WhatsApp of crossings
 
-Status: draft for the owner's approval (8 Dec 2026).
+Status: final draft, 8 Dec 2026, awaiting the owner's go-ahead.
 
 ## Why
 
@@ -18,8 +18,8 @@ need the information". So the feature reports facts and gives no advice.
    which tickers are above it and which are below, with the last close and
    how far it is from the line in percent.
 3. Every US trading day's result reaches him on WhatsApp the next morning
-   at 10:30 Israel time, Monday to Friday. Example: "בוקר טוב דביר. אתמול:
-   TSM חצתה מעל SMA 50 ו-SMA 150. META ירדה מתחת ל-SMA 20."
+   at 10:30 Israel time, Monday to Friday. The message is in English and grouped
+   by list (see Morning job). The app itself stays Hebrew.
 
 ## Non-goals
 
@@ -124,18 +124,28 @@ list, matching the watchlist limit.
   Monday to Friday, answer `skipped` (this is how the two UTC crons
   collapse to one around daylight saving); (2) find the last complete US
   session from SPY's bars; (3) if `sma_alert_run` already has that
-  session, answer `already-sent`; (4) collect the default owner's list
-  tickers, de-duplicated; (5) compute crossings for all five SMAs;
+  session, answer `already-sent`; (4) collect the default owner's lists and
+  their tickers (bars fetched once per ticker); (5) compute crossings for all five SMAs;
   (6) send one WhatsApp message; (7) write the run row.
-- Message (Hebrew, one line per ticker, tickers grouped):
-  `בוקר טוב <ALERT_NAME> 👋` + `חציות ב-<session date>:` +
-  `TSM ⬆️ חצתה מעל SMA 50 (עולה, +1.2%), SMA 150 (שטוח, +0.4%)` /
-  `META ⬇️ ירדה מתחת ל-SMA 20 (יורד, -0.8%)`: each crossed SMA carries its
-  direction and how far the close is from it in percent.
-  No crossings: `בוקר טוב <ALERT_NAME>. אין חציות ב-<date>.`
+- Message (English, owner's choice 8 Dec; grouped by list, owner's choice):
+  ```
+  Good morning <ALERT_NAME> 👋 Crossings on Mon 7 Dec:
+
+  AI chips
+  TSM ⬆️ crossed above SMA 50 (rising, +1.2%), SMA 150 (flat, +0.4%)
+  NVDA ⬇️ fell below SMA 20 (falling, -0.8%)
+
+  Big tech
+  META ⬇️ fell below SMA 20 (falling, -0.8%)
+  ```
+  Each crossed SMA carries its direction and how far the close is from it
+  in percent. Lists in the owner's order; tickers in list order. Lists with
+  no crossing are left out; a ticker in two lists appears under both.
+  No crossings anywhere: `Good morning <ALERT_NAME>, no crossings on Mon 7 Dec.`
   `ALERT_NAME` is a Render env var, so no personal name sits in the public
-  repo. No list tickers at all: nothing is sent and the run is `empty`. A ticker whose bars
-  failed to load is listed at the end as `לא נטענו: X, Y`.
+  repo. No list tickers at all: nothing is sent and the run is `empty`.
+  Tickers whose bars failed to load are listed at the end as
+  `Could not load: X, Y`.
 - Sending: `GET https://api.callmebot.com/whatsapp.php?phone=…&text=…&apikey=…`
   from env `CALLMEBOT_PHONE` and `CALLMEBOT_APIKEY`. URL-encode the text;
   keep it under CallMeBot's length limit by splitting into several
