@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 /** Sends one WhatsApp text via CallMeBot. Errors carry the status only, never the URL. */
 @Injectable()
 export class CallMeBotClient {
-  constructor(private readonly fetchFn: typeof fetch = (...a) => fetch(...a)) {}
+  constructor(@Optional() private readonly fetchFn: typeof fetch = (...a) => fetch(...a)) {}
 
   async send(text: string): Promise<void> {
     const phone = process.env.CALLMEBOT_PHONE;
