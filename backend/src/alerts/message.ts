@@ -63,20 +63,25 @@ function split(lines: string[]): string[] {
     .filter(Boolean);
 }
 
-/** The owner's setup: crossed above SMA 150 while the 150 line is flat or rising. Each ticker once. */
-function highlights(lists: ListCrossings[]): string[] {
+/** Tickers whose SMA 150 cross matches `pick`, as `SYM (slope, +x.x%)`. Each ticker once. */
+function highlights(lists: ListCrossings[], pick: (c: Cross) => boolean): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const l of lists) {
     for (const i of l.items) {
-      const c = i.crosses.find((x) => x.period === 150 && x.dir === 'above' && (x.slope === 'up' || x.slope === 'flat'));
+      const c = i.crosses.find((x) => x.period === 150 && pick(x));
       if (!c || seen.has(i.symbol)) continue;
       seen.add(i.symbol);
-      out.push(`${i.symbol} (${SLOPE_WORD[c.slope!]}, ${signed(c.distancePct)})`);
+      out.push(c.slope ? `${i.symbol} (${SLOPE_WORD[c.slope]}, ${signed(c.distancePct)})` : `${i.symbol} (${signed(c.distancePct)})`);
     }
   }
   return out;
 }
+
+/** The owner's buy setup: crossed above SMA 150 while the 150 line is flat or rising. */
+const isSetup = (c: Cross) => c.dir === 'above' && (c.slope === 'up' || c.slope === 'flat');
+/** The warning: fell below SMA 150, whatever the line's direction. */
+const isBreak = (c: Cross) => c.dir === 'below';
 
 /** `prefix a, b, c` lines of at most ~900 chars, so split() can keep parts under MAX_PART. */
 function wrap(prefix: string, items: string[]): string[] {
@@ -110,8 +115,11 @@ export function buildMessage(
     lines.push(`Good morning ${name}, no crossings on ${date}.`);
   } else {
     lines.push(`Good morning ${name} 👋 Crossings on ${date}:`);
-    const setups = highlights(lists);
-    if (setups.length) lines.push('', ...wrap('⭐ SMA 150 setup: ', setups));
+    const setups = highlights(lists, isSetup);
+    const breaks = highlights(lists, isBreak);
+    if (setups.length || breaks.length) lines.push('');
+    if (setups.length) lines.push(...wrap('⭐ SMA 150 setup: ', setups));
+    if (breaks.length) lines.push(...wrap('🔴 Below SMA 150: ', breaks));
     for (const b of blocks) lines.push('', ...b);
   }
   if (failed.length) lines.push('', ...wrap('Could not load: ', failed));

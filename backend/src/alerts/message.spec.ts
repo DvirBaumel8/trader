@@ -109,10 +109,32 @@ describe('buildMessage', () => {
     expect(text).toContain('TSM ⬆️ crossed above SMA 150 (rising, +1.2%)'); // still listed under its list
   });
 
-  it('does not highlight a fall below SMA 150 or a cross of another SMA', () => {
+  it('does not star a fall below SMA 150 or a cross of another SMA', () => {
     const lists: ListCrossings[] = [
       { list: 'L', items: [{ symbol: 'A', crosses: [down(150, 'up', -0.3)] }, { symbol: 'B', crosses: [up(50, 'up', 1)] }] },
     ];
     expect(buildMessage('Alex', '2026-12-07', lists, []).join('\n')).not.toContain('⭐');
+  });
+
+  it('marks a fall below SMA 150 in red, any slope, each ticker once, under the star line', () => {
+    const lists: ListCrossings[] = [
+      { list: 'A', items: [{ symbol: 'TSM', crosses: [up(150, 'up', 1.2)] }, { symbol: 'NVDA', crosses: [down(150, 'down', -0.8)] }] },
+      { list: 'B', items: [{ symbol: 'NVDA', crosses: [down(150, 'down', -0.8)] }, { symbol: 'MU', crosses: [down(150, 'up', -0.2)] }, { symbol: 'X', crosses: [down(50, 'down', -1)] }] },
+    ];
+    const lines = buildMessage('Alex', '2026-12-07', lists, []).join('\n').split('\n');
+    expect(lines.slice(1, 5)).toEqual([
+      '',
+      '⭐ SMA 150 setup: TSM (rising, +1.2%)',
+      '🔴 Below SMA 150: NVDA (falling, -0.8%), MU (rising, -0.2%)',
+      '',
+    ]);
+    expect(lines.filter((l) => l.startsWith('🔴'))).toHaveLength(1);
+  });
+
+  it('shows the red line alone when nothing crossed above', () => {
+    const lists: ListCrossings[] = [{ list: 'L', items: [{ symbol: 'A', crosses: [down(150, 'flat', -0.4)] }] }];
+    const lines = buildMessage('Alex', '2026-12-07', lists, []).join('\n').split('\n');
+    expect(lines[2]).toBe('🔴 Below SMA 150: A (flat, -0.4%)');
+    expect(lines.some((l) => l.startsWith('⭐'))).toBe(false);
   });
 });

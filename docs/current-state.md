@@ -79,6 +79,8 @@ in `keepalive/` calls `POST /alerts/sma/run`; the API sends one English
 message, grouped by list, with the tickers that
 crossed their SMA. A first `⭐ SMA 150 setup` line names each ticker that
 crossed above SMA 150 while the 150 line is flat or rising (the owner's setup).
+A `🔴 Below SMA 150` line under it names each ticker that fell below SMA 150,
+whatever the line's direction.
 It is sent once per US session (`sma_alert_runs`); a failed
 send is retried by the next call in the window. It goes to Telegram when
 `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set, else to WhatsApp through
