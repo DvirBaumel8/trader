@@ -8,6 +8,8 @@ import { AppShell } from './AppShell';
 
 vi.mock('../api/client', () => ({
   api: vi.fn(() => Promise.resolve({ status: 'ok' })),
+  subscribeWaking: () => () => {},
+  isWaking: () => false,
 }));
 
 afterEach(cleanup);

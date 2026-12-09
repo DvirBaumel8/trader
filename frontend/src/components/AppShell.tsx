@@ -1,6 +1,7 @@
+import { useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { NavLink, Outlet } from 'react-router-dom';
-import { api } from '../api/client';
+import { api, isWaking, subscribeWaking } from '../api/client';
 import { Logo } from './Logo';
 
 type Health = { status: string; database: string; userId: string | null };
@@ -18,6 +19,15 @@ function ConnectionBanner() {
     retry: 1,
   });
 
+  const waking = useSyncExternalStore(subscribeWaking, isWaking);
+
+  if (waking) {
+    return (
+      <div className="bg-accent/15 px-4 py-2 text-center text-xs text-accent">
+        השרת מתעורר משינה, זה לוקח עד דקה…
+      </div>
+    );
+  }
   if (isLoading) return null;
   if (!isError && data?.status === 'ok') return null;
 
