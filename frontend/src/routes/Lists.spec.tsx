@@ -243,3 +243,43 @@ it('sorts rows by a column: first tap, second tap reverses, third restores', asy
   expect(order()).toEqual(initial);
   expect(window.localStorage.getItem('lists.sort')).not.toBeNull();
 });
+
+it('moves a ticker to another list: adds there first, then removes here', async () => {
+  setup();
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימה' }));
+  await userEvent.click(screen.getAllByRole('button', { name: 'העבר' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'לבנקים' }));
+  await waitFor(() => expect(api).toHaveBeenCalledWith('/lists/a/items/NVDA', { method: 'DELETE' }));
+  const order = vi.mocked(api).mock.calls.map(([p, o]) => `${(o as { method?: string } | undefined)?.method ?? 'GET'} ${p}`);
+  const added = order.indexOf('POST /lists/b/items');
+  expect(added).toBeGreaterThanOrEqual(0);
+  expect(JSON.parse(String((vi.mocked(api).mock.calls[added][1] as { body: string }).body))).toEqual({ symbols: ['NVDA'] });
+  expect(added).toBeLessThan(order.indexOf('DELETE /lists/a/items/NVDA'));
+});
+
+it('keeps the ticker when the target list is full', async () => {
+  setup();
+  vi.mocked(api).mockImplementation((path: string, opts?: { method?: string }) => {
+    if (path === '/lists' && !opts?.method) return Promise.resolve(LISTS);
+    if (path.includes('/sma?period=')) return Promise.resolve(sma(50));
+    if (path === '/lists/b/items') return Promise.resolve({ added: [], already: [], notFound: [], full: ['NVDA'] });
+    return Promise.resolve({});
+  });
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימה' }));
+  await userEvent.click(screen.getAllByRole('button', { name: 'העבר' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'לבנקים' }));
+  expect(await screen.findByText('הרשימה בנקים מלאה')).toBeInTheDocument();
+  expect(api).not.toHaveBeenCalledWith('/lists/a/items/NVDA', { method: 'DELETE' });
+});
+
+it('offers no move when there is only one list', async () => {
+  setup([LISTS[0]]);
+  renderIt();
+  await screen.findByTestId('sma-NVDA');
+  await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימה' }));
+  expect(screen.queryByRole('button', { name: 'העבר' })).toBeNull();
+});

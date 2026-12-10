@@ -149,6 +149,7 @@ export function Lists() {
   const onSort = (key: ListSortKey) => setSort(nextListSort(sort, key));
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [moving, setMoving] = useState<string | null>(null);
   const [nameMode, setNameMode] = useState<'new' | 'rename' | null>(null);
   const [nameDraft, setNameDraft] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -204,6 +205,23 @@ export function Lists() {
     },
     onError: () => setConfirming(null),
   });
+  // Add to the target first: if that fails the ticker stays where it was.
+  const move = useMutation({
+    mutationFn: async ({ symbol: s, to }: { symbol: string; to: TickerListRow }) => {
+      const r = await addToList(to.id, [s]);
+      if (r.full.length) throw new Error(`הרשימה ${to.name} מלאה`);
+      if (r.notFound.length) throw new Error(`לא הצלחתי להוסיף את ${s} ל${to.name}`);
+      await removeFromList(selected!.id, s);
+    },
+    onSuccess: () => {
+      setMoving(null);
+      void refresh();
+    },
+    onError: () => {
+      setMoving(null);
+      void refresh();
+    },
+  });
   const reorder = useMutation({
     mutationFn: (next: ListSymbol[]) => reorderList(selected!.id, next.map((r) => r.symbol)),
     onMutate: async (next) => {
@@ -220,6 +238,7 @@ export function Lists() {
     onSettled: () => void refresh(),
   });
 
+  const others = lists?.filter((l) => l.id !== selected?.id) ?? [];
   const tickers = parseTickers(symbol);
   const canAdd = tickers.length > 0 && !add.isPending;
   const openName = (mode: 'new' | 'rename') => {
@@ -238,7 +257,7 @@ export function Lists() {
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between bg-surface-0/95 px-4 py-2 backdrop-blur">
         <h1 className="text-lg font-semibold">רשימות</h1>
         {selected && (
           <EditModeToggle
@@ -246,6 +265,7 @@ export function Lists() {
             onChange={(next) => {
               setEditing(next);
               setConfirming(null);
+              setMoving(null);
               setConfirmDelete(false);
               setNameMode(null);
             }}
@@ -269,6 +289,7 @@ export function Lists() {
                 aria-selected={on}
                 onClick={() => {
                   setSelectedId(l.id);
+                  setMoving(null);
                   setEditing(false);
                   setConfirmDelete(false);
                   setNameMode(null);
@@ -355,12 +376,42 @@ export function Lists() {
                 <>
                   <span className="font-medium">{h.symbol}</span>
                   <span className="min-w-0 flex-1 truncate text-sm text-muted">{h.name}</span>
-                  {confirming !== h.symbol ? (
-                    <Button className="shrink-0 whitespace-nowrap" onClick={() => setConfirming(h.symbol)}>הסר</Button>
+                  {moving === h.symbol ? (
+                    <>
+                      {others.map((l) => (
+                        <Button
+                          key={l.id}
+                          variant="accent"
+                          className="shrink-0 whitespace-nowrap"
+                          disabled={move.isPending}
+                          onClick={() => move.mutate({ symbol: h.symbol, to: l })}
+                        >
+                          ל{l.name}
+                        </Button>
+                      ))}
+                      <Button className="shrink-0 whitespace-nowrap" onClick={() => setMoving(null)}>ביטול</Button>
+                    </>
                   ) : (
-                    <Button variant="danger" className="shrink-0 whitespace-nowrap" aria-label="אישור הסרה" onClick={() => remove.mutate(h.symbol)}>
-                      הסר {h.symbol}
-                    </Button>
+                    <>
+                      {others.length > 0 && confirming !== h.symbol && (
+                        <Button
+                          className="shrink-0 whitespace-nowrap"
+                          onClick={() => {
+                            setConfirming(null);
+                            setMoving(h.symbol);
+                          }}
+                        >
+                          העבר
+                        </Button>
+                      )}
+                      {confirming !== h.symbol ? (
+                        <Button className="shrink-0 whitespace-nowrap" onClick={() => setConfirming(h.symbol)}>הסר</Button>
+                      ) : (
+                        <Button variant="danger" className="shrink-0 whitespace-nowrap" aria-label="אישור הסרה" onClick={() => remove.mutate(h.symbol)}>
+                          הסר {h.symbol}
+                        </Button>
+                      )}
+                    </>
                   )}
                 </>
               )}
@@ -368,6 +419,7 @@ export function Lists() {
           )}
           {reorder.isError && <p className="text-sm text-down">{(reorder.error as Error).message}</p>}
           {remove.isError && <p className="text-sm text-down">{(remove.error as Error).message}</p>}
+          {move.isError && <p className="text-sm text-down">{(move.error as Error).message}</p>}
 
           {hasItems && !editing && (
             <>
