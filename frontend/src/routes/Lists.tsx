@@ -257,7 +257,7 @@ export function Lists() {
 
   return (
     <section className="space-y-4">
-      <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between bg-surface-0/95 px-4 py-2 backdrop-blur">
+      <div className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 flex items-center justify-between bg-surface-0/95 px-4 py-2 backdrop-blur">
         <h1 className="text-lg font-semibold">רשימות</h1>
         {selected && (
           <EditModeToggle
