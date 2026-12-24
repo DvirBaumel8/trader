@@ -8,10 +8,10 @@ this file says what remains.
 
 ## Safety and operations
 
-- [ ] **Gate production on tests.** Pushing `main` deploys Render and
-  Cloudflare with no test run. Proposed, free: a GitHub Actions workflow
+- [ ] **Gate production on tests.** Pushing `main` deploys
+  Cloudflare with no test run, and the API is deployed by hand. Proposed, free: a GitHub Actions workflow
   running `npm test` (and backend e2e against a service Postgres) on every
-  push, plus Render's "auto-deploy after CI checks pass". Needs the owner's
+  push, then a deploy to the VM when it is green. Needs the owner's
   decision because it changes how production deploys.
 - [ ] **Decide who may sign up.** `POST /auth/signup` is open to anyone who
   finds the API. Whether strangers may create accounts — versus an invite code

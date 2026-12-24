@@ -6,6 +6,8 @@ services:
     image: trader-api:${TRADER_SHA:?set TRADER_SHA to the deployed commit}
     restart: unless-stopped
     env_file: /opt/trader/trader.env
+    environment:
+      RENDER_GIT_COMMIT: ${TRADER_SHA}  # the name /health/ping reads for its version
     ports:
       - "127.0.0.1:8095:3000"
     mem_limit: 512m

@@ -1,4 +1,4 @@
-export const RUN_URL = 'https://trader-backend-ufhg.onrender.com/api/alerts/sma/run';
+export const RUN_URL = 'https://trader.92.4.213.108.sslip.io/api/alerts/sma/run';
 
 type Fetcher = typeof fetch;
 type Logger = Pick<Console, 'log' | 'error'>;

@@ -6,7 +6,7 @@
 `backend/src/assistant/assistant.service.ts`, `backend/src/holdings/`,
 `backend/src/watchlist/`, `backend/src/ticker-lists/`, `backend/src/alerts/`, `keepalive/`, `backend/src/database/data-source.ts`,
 `frontend/src/routes/`, `.github/workflows/`, `package.json`,
-`backend/package.json`, `render.yaml`, and `docs/DEPLOYMENT.md`.
+`backend/package.json`, `deploy/oracle/`, and `docs/DEPLOYMENT.md`.
 
 This is a current-state reference, not a changelog. Follow the linked source
 documents for decisions, implementation detail, and history.
@@ -85,7 +85,7 @@ It is sent once per US session (`sma_alert_runs`); a failed
 send is retried by the next call in the window. It goes to Telegram when
 `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set, else to WhatsApp through
 CallMeBot (`CALLMEBOT_PHONE`, `CALLMEBOT_APIKEY`; its bot was full in Dec 2026).
-Also needs `CRON_TOKEN` and `ALERT_NAME` on Render (see
+Also needs `CRON_TOKEN` and `ALERT_NAME` on the VM (see
 [deployment](DEPLOYMENT.md)).
 
 ## Operating facts
@@ -94,8 +94,8 @@ Also needs `CRON_TOKEN` and `ALERT_NAME` on Render (see
   `npm run dev --prefix frontend` in separate terminals. The frontend proxies
   API requests to the backend. Root `npm run dev` is production-shaped: it
   builds the backend, then serves the API and `frontend/dist` from one process.
-- Production is Cloudflare Pages for the frontend, Render for the API, and Neon
-  for PostgreSQL. Render runs compiled migrations before starting the API.
+- Production is Cloudflare Pages for the frontend, an Oracle VM for the API, and Neon
+  for PostgreSQL. The container runs compiled migrations before starting the API.
   `main` is production; there is deliberately no staging environment, while
   pushed branches receive Cloudflare previews.
 - The API uses a global JWT bearer-token guard. The owner can use the shared
@@ -109,8 +109,8 @@ Also needs `CRON_TOKEN` and `ALERT_NAME` on Render (see
   reset work against it. Use `trader_test` for backend verification and the
   disposable `trader_e2e` database for browser runs; production data is kept in
   Neon. See [deployment](DEPLOYMENT.md) for environment and migration detail.
-- The API runs on Render again (8 Dec 2026); the Mac mini host and its tunnel
-  are stopped and disabled. The repository is public so Render can clone it:
+- The API runs on the Oracle VM (24 Dec 2026) and no longer sleeps; Render and
+  the Mac mini host are retired. The repository is public and the VM clones it:
   never commit a key, a graph's content or personal data.
 
 ## Active checkpoints

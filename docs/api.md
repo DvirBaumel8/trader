@@ -51,7 +51,7 @@ on the signed-in user.
 | `POST /auth/signin` | `{ email, password }` -> session. |
 | `POST /auth/google` | `{ idToken }` -> session. |
 | `GET /health` | `{ status, database, userId }`; checks the database. |
-| `GET /health/ping` | Public and deliberately DB-free; Render's health check uses it. Nothing pings it to keep the service awake (the morning alert call wakes it). Returns `{ status, version }`, where `version` is the first 7 characters of the deployed commit (`RENDER_GIT_COMMIT`), or `null` locally. |
+| `GET /health/ping` | Public and deliberately DB-free; the container's health check uses it. Returns `{ status, version }`, where `version` is the first 7 characters of the deployed commit (`RENDER_GIT_COMMIT`), or `null` locally. |
 
 ### Holdings — `holdings/`
 

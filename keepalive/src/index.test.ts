@@ -23,7 +23,7 @@ describe('runMorningAlert', () => {
 
     await runMorningAlert(TOKEN, fetcher, logger);
 
-    expect(RUN_URL).toBe('https://trader-backend-ufhg.onrender.com/api/alerts/sma/run');
+    expect(RUN_URL).toBe('https://trader.92.4.213.108.sslip.io/api/alerts/sma/run');
     const [url, init] = fetcher.mock.calls[0];
     expect(url).toBe(RUN_URL);
     expect(init.method).toBe('POST');

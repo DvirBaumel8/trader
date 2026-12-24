@@ -105,6 +105,6 @@ Writes print `NVDA v3 · add ceo` and the changed node. A `409` ("changed since 
 
 - The owner's key lives in `~/.config/trader-host/kb.env` (`KB_API_URL`, `KB_API_KEY`). Use it for real knowledge.
 - The test user's key lives in `kb-test.env` in the same folder. Use it for every test: `KB_ENV=~/.config/trader-host/kb-test.env kb list`.
-- `KB_API_URL` in both files points at the Mac host (`http://localhost:3200`) for now. When the API moves back to Render, change it in `kb.env` and `kb-test.env` to the Render URL.
+- `KB_API_URL` in both files is the Oracle VM address, `https://trader.92.4.213.108.sslip.io`.
 - Do not print or paste the keys.
 - Graphs are private. Never paste their content into the repo (code, tests, docs, fixtures, commit messages), and never use real graph content as test data.
