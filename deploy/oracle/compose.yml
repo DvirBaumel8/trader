@@ -1,0 +1,19 @@
+# Own project and folder (/opt/trader). Caddy reaches it as trader-api:3000 on the
+# shared network `web`; the host port is loopback only, for checks.
+name: trader
+services:
+  api:
+    image: trader-api:${TRADER_SHA:?set TRADER_SHA to the deployed commit}
+    restart: unless-stopped
+    env_file: /opt/trader/trader.env
+    ports:
+      - "127.0.0.1:8095:3000"
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      web:
+        aliases: [trader-api]
+networks:
+  web:
+    external: true
