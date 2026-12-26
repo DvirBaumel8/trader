@@ -12,6 +12,9 @@ import { OrderSymbolsDto } from '../lists/order.dto.js';
 const listId = () =>
   new ParseUUIDPipe({ exceptionFactory: () => new NotFoundException('הרשימה לא נמצאה') });
 
+/** `BOLT.TA` trades in Tel Aviv; a symbol without a suffix trades in the US. */
+const marketOf = (symbol: string) => symbol.toUpperCase().split('.')[1] ?? 'US';
+
 export interface SmaRow {
   symbol: string;
   name: string | null;
@@ -72,16 +75,19 @@ export class TickerListsController {
     }
     const items = await this.lists.symbolsFor(id);
     const data = await this.smaBars.closes(items.map((i) => i.symbol));
-    const sessionDate = [...data.values()].reduce<string | null>(
-      (max, d) => (d && (max === null || d.sessionDate > max) ? d.sessionDate : max),
-      null,
-    );
+    // Markets close on different holidays, so "latest" is judged inside each one.
+    const latest = new Map<string, string>();
+    for (const [symbol, d] of data) {
+      const market = marketOf(symbol);
+      if (d && d.sessionDate > (latest.get(market) ?? '')) latest.set(market, d.sessionDate);
+    }
+    const sessionDate = [...latest.values()].sort().at(-1) ?? null;
     const above: SmaRow[] = [];
     const below: SmaRow[] = [];
     const missing: string[] = [];
     for (const { symbol, name } of items) {
       const d = data.get(symbol.toUpperCase());
-      if (!d || d.sessionDate !== sessionDate) {
+      if (!d || d.sessionDate !== latest.get(marketOf(symbol))) {
         missing.push(symbol);
         continue;
       }

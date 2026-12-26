@@ -32,7 +32,7 @@ const setup = (lists: unknown = LISTS) =>
   vi.mocked(api).mockImplementation((path: string, opts?: { method?: string }) => {
     if (path === '/lists' && !opts?.method) return Promise.resolve(lists);
     if (path.includes('/sma?period=')) return Promise.resolve(sma(Number(path.split('=')[1])));
-    return Promise.resolve({ added: [], already: [], notFound: [], full: [] });
+    return Promise.resolve({ added: [], already: [], notFound: [] });
   });
 
 beforeEach(() => {
@@ -152,7 +152,7 @@ it('renames a list', async () => {
 
 it('adds tickers to the selected list and summarises', async () => {
   vi.mocked(api).mockImplementation((path: string, opts?: { method?: string }) => {
-    if (opts?.method === 'POST') return Promise.resolve({ added: ['GSIT'], already: ['NVDA'], notFound: ['XYZ'], full: [] });
+    if (opts?.method === 'POST') return Promise.resolve({ added: ['GSIT'], already: ['NVDA'], notFound: ['XYZ'] });
     if (path.includes('/sma?')) return Promise.resolve(sma(50));
     return Promise.resolve(LISTS);
   });
@@ -259,12 +259,12 @@ it('moves a ticker to another list: adds there first, then removes here', async 
   expect(added).toBeLessThan(order.indexOf('DELETE /lists/a/items/NVDA'));
 });
 
-it('keeps the ticker when the target list is full', async () => {
+it('keeps the ticker when the target list does not accept it', async () => {
   setup();
   vi.mocked(api).mockImplementation((path: string, opts?: { method?: string }) => {
     if (path === '/lists' && !opts?.method) return Promise.resolve(LISTS);
     if (path.includes('/sma?period=')) return Promise.resolve(sma(50));
-    if (path === '/lists/b/items') return Promise.resolve({ added: [], already: [], notFound: [], full: ['NVDA'] });
+    if (path === '/lists/b/items') return Promise.resolve({ added: [], already: [], notFound: ['NVDA'] });
     return Promise.resolve({});
   });
   renderIt();
@@ -272,7 +272,7 @@ it('keeps the ticker when the target list is full', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'עריכת רשימה' }));
   await userEvent.click(screen.getAllByRole('button', { name: 'העבר' })[0]);
   await userEvent.click(screen.getByRole('button', { name: 'לבנקים' }));
-  expect(await screen.findByText('הרשימה בנקים מלאה')).toBeInTheDocument();
+  expect(await screen.findByText('לא הצלחתי להוסיף את NVDA לבנקים')).toBeInTheDocument();
   expect(api).not.toHaveBeenCalledWith('/lists/a/items/NVDA', { method: 'DELETE' });
 });
 

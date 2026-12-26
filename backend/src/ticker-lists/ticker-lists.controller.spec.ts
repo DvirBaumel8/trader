@@ -32,6 +32,21 @@ describe('GET /lists/:id/sma', () => {
     expect(r.above[0]).toMatchObject({ name: 'UP Inc', close: 110 });
   });
 
+  it('judges each market by its own latest session', async () => {
+    // 25 Dec: Tel Aviv traded, the US was closed.
+    const c = make({
+      NVDA: { sessionDate: '2026-12-24', closes: closesOf(30, 110) },
+      OLD: { sessionDate: '2026-12-23', closes: closesOf(30, 110) },
+      'BOLT.TA': { sessionDate: '2026-12-25', closes: closesOf(30, 90) },
+      'APLP.TA': { sessionDate: '2026-12-24', closes: closesOf(30, 90) },
+    });
+    const r = await c.sma('id', '20');
+    expect(r.above.map((x) => x.symbol)).toEqual(['NVDA']);
+    expect(r.below.map((x) => x.symbol)).toEqual(['BOLT.TA']);
+    expect(r.missing.sort()).toEqual(['APLP.TA', 'OLD']);
+    expect(r.sessionDate).toBe('2026-12-25');
+  });
+
   it('rejects an unsupported period with 400', async () => {
     const c = make({});
     await expect(c.sma('id', '30')).rejects.toBeInstanceOf(BadRequestException);

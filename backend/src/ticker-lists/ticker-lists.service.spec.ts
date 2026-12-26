@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
-import { TickerListsService, LISTS_LIMIT, LIST_ITEMS_LIMIT } from './ticker-lists.service.js';
+import { TickerListsService, LISTS_LIMIT } from './ticker-lists.service.js';
 
 interface ListRow { id: string; userId: string; name: string; position: number }
 interface ItemRow { listId: string; instrumentId: string; position: number }
@@ -106,21 +106,21 @@ describe('TickerListsService', () => {
     const { service } = setup();
     const { id } = await service.create('Tech');
     expect(await service.addItems(id, ['tsm', '$nvda', 'ZZZZ'])).toEqual({
-      added: ['TSM', 'NVDA'], already: [], notFound: ['ZZZZ'], full: [],
+      added: ['TSM', 'NVDA'], already: [], notFound: ['ZZZZ'],
     });
     const again = await service.addItems(id, ['TSM']);
     expect(again.already).toEqual(['TSM']);
     expect((await service.symbolsFor(id)).map((s) => s.symbol)).toEqual(['TSM', 'NVDA']);
   });
 
-  it('puts the 51st ticker in full', async () => {
+  it('has no limit on tickers in a list', async () => {
     const { service } = setup();
     const { id } = await service.create('Big');
-    const syms = Array.from({ length: LIST_ITEMS_LIMIT }, (_, i) => `A${i}`);
+    const syms = Array.from({ length: 50 }, (_, i) => `A${i}`);
     await service.addItems(id, syms);
     const r = await service.addItems(id, ['EXTRA']);
-    expect(r.full).toEqual(['EXTRA']);
-    expect(r.added).toEqual([]);
+    expect(r.added).toEqual(['EXTRA']);
+    expect(await service.symbolsFor(id)).toHaveLength(51);
   });
 
   it('removes a list with its items', async () => {

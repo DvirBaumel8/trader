@@ -30,7 +30,6 @@ export interface AddToListResult {
   added: string[];
   already: string[];
   notFound: string[];
-  full: string[];
 }
 
 export const LISTS_KEY = ['ticker-lists'] as const;

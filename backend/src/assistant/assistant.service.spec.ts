@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { AssistantService, FALLBACK_NOTE, RATE_LIMIT_MESSAGE } from './assistant.service.js';
 import { LlmRateLimitError } from '../llm/llm.client.js';
@@ -48,25 +48,16 @@ describe('AssistantService', () => {
     expect(watchlist.add).not.toHaveBeenCalledWith('TSLA');
   });
 
-  it('sell with a full watchlist still sells and says so', async () => {
-    const { service } = make(
-      { generateJson: async () => ({ action: 'sell', symbols: ['LMND'] }) },
-      { watchlist: { add: vi.fn(async () => { throw new BadRequestException('full'); }) } },
-    );
-    expect(await service.handle('sold LMND')).toEqual({ kind: 'done', message: 'נמכרו (רשימת המעקב מלאה, לא נוספו): LMND' });
-  });
-
-  it('watch: added, already, full and unknown in one batch', async () => {
+  it('watch: added, already and unknown in one batch', async () => {
     const add = vi.fn(async (s: string) => {
       if (s === 'AMD') return { added: false, symbol: s };
-      if (s === 'SMCI') throw new BadRequestException('full');
       if (s === 'ZZZZ') throw new NotFoundException();
       return { added: true, symbol: s };
     });
-    const { service } = make({ generateJson: async () => ({ action: 'watch', symbols: ['NVDA', 'AMD', 'SMCI', 'ZZZZ'] }) }, { watchlist: { add } });
-    expect(await service.handle('תעקוב אחרי NVDA AMD SMCI ZZZZ')).toEqual({
+    const { service } = make({ generateJson: async () => ({ action: 'watch', symbols: ['NVDA', 'AMD', 'ZZZZ'] }) }, { watchlist: { add } });
+    expect(await service.handle('תעקוב אחרי NVDA AMD ZZZZ')).toEqual({
       kind: 'done',
-      message: "במעקב: NVDA\nכבר במעקב: AMD\nרשימת המעקב מלאה, לא נוספו: SMCI\nלא נמצאו: ZZZZ",
+      message: "במעקב: NVDA\nכבר במעקב: AMD\nלא נמצאו: ZZZZ",
     });
   });
 

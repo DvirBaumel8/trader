@@ -28,9 +28,9 @@ plus Login:
   on the server per user and new items go last. A `Show ATR` button (remembered
   on the device) adds ATR% and today's move columns from `/api/market/moves`;
   the move is coloured only when it is bigger than the ATR.
-- **Watchlist** (`/watchlist`). Symbols only; bulk add like Holdings, drag to reorder, and remove (limit 50). Has the same `Show ATR` columns.
-- **Lists** (`/lists`, tab רשימות). Named ticker lists (up to 20 lists, 50 tickers
-  each): create, rename, delete, bulk add, drag to reorder tickers inside a list.
+- **Watchlist** (`/watchlist`). Symbols only; bulk add like Holdings, drag to reorder, and remove. Has the same `Show ATR` columns.
+- **Lists** (`/lists`, tab רשימות). Named ticker lists (up to 20 lists, any number
+  of tickers): create, rename, delete, bulk add, drag to reorder tickers inside a list.
   Lists keep their creation order (the morning message uses it too).
   A list opens an SMA view (periods 20, 50, 100, 150, 200 on daily closes):
   tickers above and below the average, by distance, with slope and the close.

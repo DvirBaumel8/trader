@@ -44,7 +44,7 @@ it('explains an empty list', async () => {
 it('adds several symbols and summarises the result', async () => {
   vi.mocked(api).mockImplementation((_path: string, opts?: { method?: string }) =>
     opts?.method === 'POST'
-      ? Promise.resolve({ added: ['NVDA'], already: ['AMD'], notFound: ['XYZ'], full: ['TSLA'] })
+      ? Promise.resolve({ added: ['NVDA'], already: ['AMD'], notFound: ['XYZ'] })
       : Promise.resolve([]),
   );
   renderIt();
@@ -58,7 +58,7 @@ it('adds several symbols and summarises the result', async () => {
     }),
   );
   expect(
-    await screen.findByText('נוספו: NVDA · כבר במעקב: AMD · רשימת המעקב מלאה: TSLA · לא נמצאו: XYZ'),
+    await screen.findByText('נוספו: NVDA · כבר במעקב: AMD · לא נמצאו: XYZ'),
   ).toBeInTheDocument();
   expect(box).toHaveValue('');
 });

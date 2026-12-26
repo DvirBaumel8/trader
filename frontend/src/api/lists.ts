@@ -23,20 +23,17 @@ export function useWatchlist() {
 
 const enc = (s: string) => encodeURIComponent(s.trim().toUpperCase());
 
-export interface AddHoldingsResult {
+export interface AddSymbolsResult {
   added: string[];
   already: string[];
   notFound: string[];
 }
-export interface AddWatchesResult extends AddHoldingsResult {
-  full: string[];
-}
 
 export const addHoldings = (symbols: string[]) =>
-  api<AddHoldingsResult>('/holdings', { method: 'POST', body: JSON.stringify({ symbols }) });
+  api<AddSymbolsResult>('/holdings', { method: 'POST', body: JSON.stringify({ symbols }) });
 export const removeHolding = (symbol: string) => api(`/holdings/${enc(symbol)}`, { method: 'DELETE' });
 export const addWatches = (symbols: string[]) =>
-  api<AddWatchesResult>('/watchlist', { method: 'POST', body: JSON.stringify({ symbols }) });
+  api<AddSymbolsResult>('/watchlist', { method: 'POST', body: JSON.stringify({ symbols }) });
 export const removeWatch = (symbol: string) => api(`/watchlist/${enc(symbol)}`, { method: 'DELETE' });
 
 /** Saves the drag order. The server returns the list it now holds. */

@@ -192,7 +192,7 @@ export function Lists() {
     onSuccess: (r) => {
       setSymbol('');
       setResult(
-        summarize([['נוספו', r.added], ['כבר ברשימה', r.already], ['לא נמצאו', r.notFound], ['הרשימה מלאה', r.full]]),
+        summarize([['נוספו', r.added], ['כבר ברשימה', r.already], ['לא נמצאו', r.notFound]]),
       );
       void refresh();
     },
@@ -209,7 +209,6 @@ export function Lists() {
   const move = useMutation({
     mutationFn: async ({ symbol: s, to }: { symbol: string; to: TickerListRow }) => {
       const r = await addToList(to.id, [s]);
-      if (r.full.length) throw new Error(`הרשימה ${to.name} מלאה`);
       if (r.notFound.length) throw new Error(`לא הצלחתי להוסיף את ${s} ל${to.name}`);
       await removeFromList(selected!.id, s);
     },

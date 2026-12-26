@@ -10,7 +10,6 @@ import { normalizeSymbols, partitionKnown } from '../lists/symbols.js';
 import { UsersService } from '../users/users.service.js';
 
 export const LISTS_LIMIT = 20;
-export const LIST_ITEMS_LIMIT = 50;
 
 export interface TickerListSymbol {
   symbol: string;
@@ -113,30 +112,25 @@ export class TickerListsService {
   async addItems(
     id: string,
     raw: string[],
-  ): Promise<{ added: string[]; already: string[]; notFound: string[]; full: string[] }> {
+  ): Promise<{ added: string[]; already: string[]; notFound: string[] }> {
     const list = await this.owned(id);
     const { known, notFound } = await partitionKnown(this.instrumentsService, normalizeSymbols(raw));
     const added: string[] = [];
     const already: string[] = [];
-    const full: string[] = [];
     const existing = await this.items.find({ where: { listId: list.id } });
-    let count = existing.length;
     let nextPosition = existing.reduce((max, r) => Math.max(max, r.position), -1) + 1;
     for (const symbol of known) {
       const instrument = await this.instrumentsService.findOrCreate(symbol);
       if (existing.some((e) => e.instrumentId === instrument.id)) {
         already.push(symbol);
-      } else if (count >= LIST_ITEMS_LIMIT) {
-        full.push(symbol);
       } else {
         await this.items.save(
           this.items.create({ listId: list.id, instrumentId: instrument.id, position: nextPosition++ }),
         );
-        count++;
         added.push(symbol);
       }
     }
-    return { added, already, notFound, full };
+    return { added, already, notFound };
   }
 
   async removeItem(id: string, symbol: string): Promise<void> {

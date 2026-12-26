@@ -40,7 +40,7 @@ describe('Watchlist (e2e)', () => {
 
   it('watches tickers in bulk, listed in the order added, with their names', async () => {
     const add = await http(app, token).post('/watchlist').send({ symbols: ['nvda', 'AAPL'] }).expect(201);
-    expect(add.body).toEqual({ added: ['NVDA', 'AAPL'], already: [], notFound: [], full: [] });
+    expect(add.body).toEqual({ added: ['NVDA', 'AAPL'], already: [], notFound: [] });
     const res = await http(app, token).get('/watchlist').expect(200);
     expect(res.body).toEqual([
       { symbol: 'NVDA', name: 'NVDA Inc' },
@@ -51,22 +51,22 @@ describe('Watchlist (e2e)', () => {
   it('does not duplicate a ticker watched twice', async () => {
     await http(app, token).post('/watchlist').send({ symbols: ['NVDA'] }).expect(201);
     const again = await http(app, token).post('/watchlist').send({ symbols: ['NVDA', '$nvda'] }).expect(201);
-    expect(again.body).toEqual({ added: [], already: ['NVDA'], notFound: [], full: [] });
+    expect(again.body).toEqual({ added: [], already: ['NVDA'], notFound: [] });
     const res = await http(app, token).get('/watchlist').expect(200);
     expect(res.body).toHaveLength(1);
   });
 
   it('reports a ticker the provider does not know instead of failing the batch', async () => {
     const res = await http(app, token).post('/watchlist').send({ symbols: ['ZZZZ', 'AMD'] }).expect(201);
-    expect(res.body).toEqual({ added: ['AMD'], already: [], notFound: ['ZZZZ'], full: [] });
+    expect(res.body).toEqual({ added: ['AMD'], already: [], notFound: ['ZZZZ'] });
   });
 
-  it('stops at 50 and reports the rest as full', async () => {
+  it('goes past 50 tickers', async () => {
     const symbols = Array.from({ length: 50 }, (_, i) => `A${String(i).padStart(2, '0')}`);
     const first = await http(app, token).post('/watchlist').send({ symbols }).expect(201);
     expect(first.body.added).toHaveLength(50);
     const res = await http(app, token).post('/watchlist').send({ symbols: ['A00', 'NVDA'] }).expect(201);
-    expect(res.body).toEqual({ added: [], already: ['A00'], notFound: [], full: ['NVDA'] });
+    expect(res.body).toEqual({ added: ['NVDA'], already: ['A00'], notFound: [] });
   });
 
   it('rejects an empty or oversized list', async () => {

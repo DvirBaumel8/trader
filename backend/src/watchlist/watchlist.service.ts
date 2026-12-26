@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { WatchlistItem } from './watchlist-item.entity.js';
@@ -12,9 +12,6 @@ export interface WatchlistRow {
   symbol: string;
   name: string | null;
 }
-
-/** How many tickers may be watched at once — keeps the list readable on a phone. */
-export const WATCHLIST_LIMIT = 50;
 
 @Injectable()
 export class WatchlistService {
@@ -63,12 +60,6 @@ export class WatchlistService {
       where: { userId: user.id, instrumentId: instrument.id },
     });
     if (existing) return { added: false, symbol: instrument.symbol };
-    const count = await this.items.count({ where: { userId: user.id } });
-    if (count >= WATCHLIST_LIMIT) {
-      throw new BadRequestException(
-        `ברשימת המעקב יש מקום ל-${WATCHLIST_LIMIT} טיקרים לכל היותר. צריך להסיר אחד לפני שמוסיפים עוד.`,
-      );
-    }
     const mine = await this.items.find({ where: { userId: user.id } });
     const position = mine.reduce((max, r) => Math.max(max, r.position), -1) + 1;
     await this.items.save(this.items.create({ userId: user.id, instrumentId: instrument.id, position }));
@@ -78,20 +69,12 @@ export class WatchlistService {
   /** Bulk add: normalises, validates 5 at a time, reports each symbol in exactly one group. */
   async addMany(
     raw: string[],
-  ): Promise<{ added: string[]; already: string[]; notFound: string[]; full: string[] }> {
+  ): Promise<{ added: string[]; already: string[]; notFound: string[] }> {
     const { known, notFound } = await partitionKnown(this.instrumentsService, normalizeSymbols(raw));
     const added: string[] = [];
     const already: string[] = [];
-    const full: string[] = [];
-    for (const s of known) {
-      try {
-        ((await this.add(s)).added ? added : already).push(s);
-      } catch (err) {
-        if (err instanceof BadRequestException) full.push(s);
-        else throw err;
-      }
-    }
-    return { added, already, notFound, full };
+    for (const s of known) ((await this.add(s)).added ? added : already).push(s);
+    return { added, already, notFound };
   }
 
   /** False when the symbol was not on this user's watchlist. */

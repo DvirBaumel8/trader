@@ -41,7 +41,6 @@ export function Watchlist() {
         summarize([
           ['נוספו', r.added],
           ['כבר במעקב', r.already],
-          ['רשימת המעקב מלאה', r.full],
           ['לא נמצאו', r.notFound],
         ]),
       );

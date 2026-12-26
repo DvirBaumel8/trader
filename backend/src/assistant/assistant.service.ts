@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { partitionKnown } from '../lists/symbols.js';
 import { etDate } from '../earnings/week.js';
 import { buildPrompt } from './prompt.js';
@@ -23,11 +23,9 @@ const L = {
   alreadyHeld: 'כבר בהחזקות',
   notFound: 'לא נמצאו',
   soldMoved: 'נמכרו והועברו לרשימת המעקב',
-  soldFull: 'נמכרו (רשימת המעקב מלאה, לא נוספו)',
   notHeld: 'לא בהחזקות',
   watching: 'במעקב',
   alreadyWatching: 'כבר במעקב',
-  watchlistFull: 'רשימת המעקב מלאה, לא נוספו',
   stopped: 'הוסרו מהמעקב',
   notOnWatchlist: 'לא ברשימת המעקב',
 };
@@ -89,24 +87,17 @@ export class AssistantService {
       }
       case 'sell': {
         const moved: string[] = [];
-        const full: string[] = [];
         const notHeld: string[] = [];
         for (const s of symbols) {
           if (!(await this.holdings.remove(s))) { notHeld.push(s); continue; }
-          try {
-            await this.watchlist.add(s);
-            moved.push(s);
-          } catch (err) {
-            if (err instanceof BadRequestException) full.push(s);
-            else throw err;
-          }
+          await this.watchlist.add(s);
+          moved.push(s);
         }
-        return summary([[L.soldMoved, moved], [L.soldFull, full], [L.notHeld, notHeld], [L.notFound, rejected]]);
+        return summary([[L.soldMoved, moved], [L.notHeld, notHeld], [L.notFound, rejected]]);
       }
       case 'watch': {
         const watching: string[] = [];
         const already: string[] = [];
-        const full: string[] = [];
         const unknown: string[] = [];
         for (const s of symbols) {
           try {
@@ -114,11 +105,10 @@ export class AssistantService {
             (res.added ? watching : already).push(res.symbol);
           } catch (err) {
             if (err instanceof NotFoundException) unknown.push(s);
-            else if (err instanceof BadRequestException) full.push(s);
             else throw err;
           }
         }
-        return summary([[L.watching, watching], [L.alreadyWatching, already], [L.watchlistFull, full], [L.notFound, [...unknown, ...rejected]]]);
+        return summary([[L.watching, watching], [L.alreadyWatching, already], [L.notFound, [...unknown, ...rejected]]]);
       }
       case 'unwatch': {
         const stopped: string[] = [];

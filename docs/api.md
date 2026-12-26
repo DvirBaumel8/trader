@@ -84,7 +84,7 @@ A node is `{ id, title, text, type?, asOf?, question?, sources? }`; an edge is `
 | Route | Notes |
 |---|---|
 | `GET /watchlist` | `[{ symbol, name }]` in the user's saved order (position, ties by symbol). |
-| `POST /watchlist` | Bulk add: `{ symbols: string[] }` (1 to 50) -> `{ added, already, notFound, full }`. Same normalisation as holdings. `full` lists symbols that did not fit under the 50-ticker limit. |
+| `POST /watchlist` | Bulk add: `{ symbols: string[] }` (1 to 50) -> `{ added, already, notFound }`. Same normalisation as holdings. The list has no size limit. |
 | `PUT /watchlist/order` | Same as `PUT /holdings/order`, for the watchlist. |
 | `DELETE /watchlist/:symbol` | `{ ok: true }`; 404 when not watched. |
 
@@ -96,7 +96,7 @@ A node is `{ id, title, text, type?, asOf?, question?, sources? }`; an edge is `
 
 ### Lists — `ticker-lists/`
 
-Named ticker lists per user (up to 20 lists, 50 tickers each), with a
+Named ticker lists per user (up to 20 lists, any number of tickers), with a
 simple-moving-average view. Ids are UUIDs; a malformed or foreign id is a 404
 `הרשימה לא נמצאה`. A list name is 1 to 40 characters (trimmed), unique per user
 (409 on a duplicate).
@@ -108,10 +108,10 @@ simple-moving-average view. Ids are UUIDs; a malformed or foreign id is a 404
 | `PUT /lists/order` | `{ ids: string[] }` (1 to 100) -> `[{ id, name }]`. Listed lists take the first positions; the rest follow in their old order. 400 for an unknown id. |
 | `PATCH /lists/:id` | `{ name }` -> `{ id, name }`; 404 or 409 as above. |
 | `DELETE /lists/:id` | `{ ok: true }`; removes its items too. |
-| `POST /lists/:id/items` | Bulk add: `{ symbols: string[] }` (1 to 50) -> `{ added, already, notFound, full }`. Same normalisation as holdings; `full` lists symbols that did not fit under the 50-ticker limit. |
+| `POST /lists/:id/items` | Bulk add: `{ symbols: string[] }` (1 to 50) -> `{ added, already, notFound }`. Same normalisation as holdings. A list has no size limit. |
 | `PUT /lists/:id/items/order` | `{ symbols: string[] }` -> the list's symbols; same semantics as `PUT /holdings/order`. |
 | `DELETE /lists/:id/items/:symbol` | `{ ok: true }`; 404 `X לא ברשימה` when not in the list. |
-| `GET /lists/:id/sma?period=` | `period` is one of 20, 50, 100, 150, 200 (else 400 `תקופת SMA לא נתמכת`). -> `{ period, sessionDate, above, below, missing }`. `above` and `below` are `[{ symbol, name, close, sma, distancePct, slope, slopePct }]` (above or below the SMA of daily closes), each sorted by the largest distance first; `slope` is null when it cannot be computed. `missing` lists symbols without data for the latest session (`sessionDate`, the newest ET session seen) or with too few bars. |
+| `GET /lists/:id/sma?period=` | `period` is one of 20, 50, 100, 150, 200 (else 400 `תקופת SMA לא נתמכת`). -> `{ period, sessionDate, above, below, missing }`. `above` and `below` are `[{ symbol, name, close, sma, distancePct, slope, slopePct }]` (above or below the SMA of daily closes), each sorted by the largest distance first; `slope` is null when it cannot be computed. `missing` lists symbols without data for the latest session of their own market (the suffix, such as `.TA`; none means US), or with too few bars. `sessionDate` is the newest session across markets. |
 
 ### Alerts — `alerts/`
 
